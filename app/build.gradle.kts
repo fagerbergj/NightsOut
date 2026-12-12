@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.wit.jasonfagerberg.nightsout"
-    compileSdk = 36
+    compileSdk = 37
     buildFeatures { compose = true }
     defaultConfig {
         applicationId = "com.wit.jasonfagerberg.nightsout"
