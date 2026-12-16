@@ -7,7 +7,9 @@ plugins {
 
 android {
     namespace = "com.wit.jasonfagerberg.nightsout"
+    // Compose 1.13 (BOM 2026.12.00) artifacts require Android 37.1 APIs
     compileSdk = 37
+    compileSdkMinor = 1
     buildFeatures { compose = true }
     defaultConfig {
         applicationId = "com.wit.jasonfagerberg.nightsout"
