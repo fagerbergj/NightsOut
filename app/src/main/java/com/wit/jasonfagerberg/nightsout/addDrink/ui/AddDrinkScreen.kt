@@ -23,7 +23,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -156,7 +158,7 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
                             viewModel.onSearchChanged(text)
                         },
                         label = { Text(stringResource(R.string.name)) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(),
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
                         supportingText = if ("name" in uiState.inputErrors) { { Text("Invalid input") } } else null,
                         isError = "name" in uiState.inputErrors,
                         singleLine = true,
@@ -211,7 +213,7 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
                     OutlinedTextField(
                         value = uiState.amountText,
                         onValueChange = viewModel::onAmountChanged,
-                        modifier = Modifier.fillMaxWidth().menuAnchor(),
+                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
                         supportingText = if ("amount" in uiState.inputErrors) { { Text("Invalid input") } } else null,
                         isError = "amount" in uiState.inputErrors,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
