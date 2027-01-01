@@ -34,7 +34,6 @@ jobs:
       - name: Run detekt
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
           mapfile -t files < <(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.kt')
           if [ "${#files[@]}" -eq 0 ]; then
             echo "No Kotlin files changed; skipping detekt."
@@ -42,7 +41,9 @@ jobs:
           fi
           printf 'Changed Kotlin files:\n%s\n' "${files[@]}"
           inputs="$(IFS=,; echo "${files[*]}")"
+          # detekt-baseline.xml baselines pre-existing findings so PRs fail only on new issues.
           detekt-cli \
             --input "$inputs" \
             --config detekt.yml \
+            --baseline detekt-baseline.xml \
             --build-upon-default-config
