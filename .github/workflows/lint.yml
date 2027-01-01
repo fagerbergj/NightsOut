@@ -1,0 +1,48 @@
+name: Lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  detekt:
+    name: Detekt (changed Kotlin files)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history + base ref so the changed-file diff can be computed.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install detekt-cli
+        env:
+          DETEKT_VERSION: 1.23.8
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o detekt-cli.zip \
+            "https://github.com/detekt/detekt/releases/download/v${DETEKT_VERSION}/detekt-cli-${DETEKT_VERSION}.zip"
+          unzip -q detekt-cli.zip -d detekt-cli
+          echo "$PWD/detekt-cli/detekt-cli-${DETEKT_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Run detekt
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          mapfile -t files < <(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.kt')
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No Kotlin files changed; skipping detekt."
+            exit 0
+          fi
+          printf 'Changed Kotlin files:\n%s\n' "${files[@]}"
+          inputs="$(IFS=,; echo "${files[*]}")"
+          detekt-cli \
+            --input "$inputs" \
+            --config detekt.yml \
+            --build-upon-default-config

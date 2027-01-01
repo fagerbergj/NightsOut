@@ -1,0 +1,27 @@
+# Detekt configuration for `detekt-cli --config detekt.yml --build-upon-default-config`.
+#
+# This file intentionally only overrides what the default config gets wrong for this
+# project (Jetpack Compose + @Preview composables). Everything else comes from
+# Detekt's bundled default-detekt-config.yml, so do not enumerate default rules here.
+
+build:
+  # Any finding fails the build; no issue budget.
+  maxIssues: 0
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+naming:
+  FunctionNaming:
+    # Compose UI functions are PascalCase by convention.
+    ignoreAnnotated:
+      - 'Composable'
+
+style:
+  UnusedPrivateMember:
+    # @Preview and @Composable members are referenced by the Compose runtime,
+    # not by ordinary call sites.
+    ignoreAnnotated:
+      - 'Preview'
+      - 'Composable'
