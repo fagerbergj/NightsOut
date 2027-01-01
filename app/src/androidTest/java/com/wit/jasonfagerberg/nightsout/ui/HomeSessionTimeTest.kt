@@ -7,12 +7,13 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.assertion.ViewAssertions
+import androidx.test.espresso.matcher.RootMatchers
 import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
+import org.hamcrest.Matchers
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,11 +37,9 @@ class HomeSessionTimeTest {
 
     @Test
     fun startChipOpensTimePickerAndDismisses() {
-        // scroll the chip into view (composing the LazyColumn item if needed)
         composeRule.waitUntil(timeoutMillis = 10_000) {
             try {
                 composeRule.onNodeWithText("START DRINKING", useUnmergedTree = true)
-                    .performScrollTo()
                     .assertIsDisplayed()
                 true
             } catch (_: Throwable) {
@@ -48,16 +47,14 @@ class HomeSessionTimeTest {
             }
         }
         composeRule.onNodeWithText("START DRINKING").performClick()
-        // the Android TimePickerDialog is not part of the Compose semantics
-        // tree; wait for its neutral "Now" button before pressing back so
-        // the back press dismisses the dialog, not the activity. Catch
-        // Throwable: a found-but-not-yet-displayed button throws an Error,
-        // not an Exception, and must retry rather than fail the test.
+        // the Android TimePickerDialog lives in a separate dialog window and
+        // Material themes may render the button uppercase ("NOW").
         val deadline = System.currentTimeMillis() + 10_000
         var dialogShown = false
         while (System.currentTimeMillis() < deadline && !dialogShown) {
             try {
-                Espresso.onView(ViewMatchers.withText("Now"))
+                Espresso.onView(ViewMatchers.withText(Matchers.equalToIgnoringCase("Now")))
+                    .inRoot(RootMatchers.isDialog())
                     .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
                 dialogShown = true
             } catch (_: Throwable) {
@@ -69,7 +66,6 @@ class HomeSessionTimeTest {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             try {
                 composeRule.onNodeWithText("START DRINKING", useUnmergedTree = true)
-                    .performScrollTo()
                     .assertIsDisplayed()
                 true
             } catch (_: Throwable) {
@@ -84,7 +80,7 @@ class HomeSessionTimeTest {
             composeRule.onAllNodesWithText("Tonight", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Add Drink").performClick()
+        composeRule.onNodeWithContentDescription("Add Drink").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithText("Tonight", useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
