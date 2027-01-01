@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -14,7 +15,11 @@ import com.wit.jasonfagerberg.nightsout.addDrink.ui.AddDrinkScreen
 import com.wit.jasonfagerberg.nightsout.constants.Constants
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
-import com.wit.jasonfagerberg.nightsout.settings.activeThemeIsDark
+import com.wit.jasonfagerberg.nightsout.settings.ThemeMode
+import com.wit.jasonfagerberg.nightsout.settings.isDarkForMode
+import com.wit.jasonfagerberg.nightsout.settings.themeModeFromStored
+import com.wit.jasonfagerberg.nightsout.settings.toLegacyThemeRes
+import com.wit.jasonfagerberg.nightsout.settings.toStoredValue
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -55,17 +60,24 @@ class AddDrinkActivity : ComponentActivity() {
         viewModel.setVolumeMeasurementLocale()
 
         setContent {
-            val activeTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
-            val darkMode = activeThemeIsDark(activeTheme)
+            val storedMode by settingsRepo.activeThemeMode.collectAsStateWithLifecycle("")
+            val legacyTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
+            val darkMode = isDarkForMode(
+                themeModeFromStored(storedMode, legacyTheme),
+                isSystemInDarkTheme()
+            )
             NightsOutTheme(darkMode = darkMode) {
                 AddDrinkScreen(
                     viewModel = viewModel,
                     isDarkMode = darkMode,
                     onToggleTheme = { enabled ->
                         lifecycleScope.launch {
-                            settingsRepo.setActiveTheme(
-                                if (enabled) R.style.DarkAppTheme else R.style.AppTheme
-                            )
+                            // Write both keys, mirroring SettingsViewModel.setThemeMode:
+                            // MainActivity resolves from active_theme_mode, so writing
+                            // only the legacy key would revert on return.
+                            val mode = if (enabled) ThemeMode.DARK else ThemeMode.LIGHT
+                            settingsRepo.setActiveThemeMode(mode.toStoredValue())
+                            settingsRepo.setActiveTheme(mode.toLegacyThemeRes())
                         }
                     }
                 )

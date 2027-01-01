@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,7 +31,8 @@ class SettingsActivity : NightsOutActivity() {
 
         setContentView(ComposeView(this).apply {
             setContent {
-                val darkMode by viewModel.showDarkMode.collectAsStateWithLifecycle()
+                val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+                val darkMode = isDarkForMode(themeMode, isSystemInDarkTheme())
                 val showBac by viewModel.showBacNotification.collectAsStateWithLifecycle()
                 val use24h by viewModel.use24HourTime.collectAsStateWithLifecycle()
                 NightsOutTheme(darkMode = darkMode) {

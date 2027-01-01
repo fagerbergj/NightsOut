@@ -30,7 +30,11 @@ fun ThemeMode.toStoredValue(): String = when (this) {
     ThemeMode.SYSTEM -> "system"
 }
 
-/** Legacy style resource kept in sync so non-Compose entry points see the same choice. */
+/**
+ * Legacy style resource written alongside the mode. SYSTEM maps to the light
+ * style here; readers that only look at this key cannot express System, so
+ * they must resolve via [themeModeFromStored] and [isDarkForMode] instead.
+ */
 fun ThemeMode.toLegacyThemeRes(): Int = when (this) {
     ThemeMode.DARK -> R.style.DarkAppTheme
     else -> R.style.AppTheme
