@@ -3,9 +3,9 @@ package com.wit.jasonfagerberg.nightsout.settings
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.wit.jasonfagerberg.nightsout.R
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -26,16 +26,26 @@ class SettingsViewModel(
         .onStart { emit(false) }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
+    val themeMode: StateFlow<ThemeMode> = combine(repository.activeThemeMode, repository.activeTheme) { mode, legacy ->
+        themeModeFromStored(mode, legacy)
+    }
+        .onStart { emit(ThemeMode.LIGHT) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, ThemeMode.LIGHT)
+
     val use24HourTime: StateFlow<Boolean> = repository.use24HourTime
         .onStart { emit(false) }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     suspend fun isProfileInit(): Boolean = repository.profileInit.first()
 
-    fun toggleDarkTheme(toggledOn: Boolean) {
-        val themeRes = if (toggledOn) R.style.DarkAppTheme else R.style.AppTheme
+    fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
-            repository.setActiveTheme(themeRes)
+            repository.setActiveThemeMode(mode.toStoredValue())
+            repository.setActiveTheme(mode.toLegacyThemeRes())
         }
+    }
+
+    fun toggleDarkTheme(toggledOn: Boolean) {
+        setThemeMode(if (toggledOn) ThemeMode.DARK else ThemeMode.LIGHT)
     }
 }
