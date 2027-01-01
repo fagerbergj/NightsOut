@@ -30,6 +30,7 @@ object LogDateKeys {
             calendar.get(Calendar.DAY_OF_MONTH)
         )
 
+    @Suppress("MagicNumber")
     fun fromParts(year: Int, monthZeroBased: Int, day: Int): Int {
         require(monthZeroBased in Calendar.JANUARY..Calendar.DECEMBER) {
             "monthZeroBased must be in 0..11 (Calendar.MONTH), was $monthZeroBased"
@@ -38,6 +39,7 @@ object LogDateKeys {
         return year * YEAR_FACTOR + monthZeroBased * MONTH_FACTOR + day
     }
 
+    @Suppress("MagicNumber")
     fun parse(date: Int): Parts {
         val digits = date.toString().padStart(8, '0')
         require(digits.length == 8) { "date key must have 8 digits, was $date" }
@@ -72,6 +74,7 @@ object LogDateKeys {
     }
 
     /** Returns the (year, monthZeroBased) [delta] months away from the given month. */
+    @Suppress("MagicNumber")
     fun shiftMonth(year: Int, monthZeroBased: Int, delta: Int): Pair<Int, Int> {
         require(monthZeroBased in Calendar.JANUARY..Calendar.DECEMBER) {
             "monthZeroBased must be in 0..11 (Calendar.MONTH), was $monthZeroBased"
@@ -80,6 +83,7 @@ object LogDateKeys {
         return Math.floorDiv(totalMonths, 12) to Math.floorMod(totalMonths, 12)
     }
 
+    @Suppress("MagicNumber")
     fun daysInMonth(year: Int, monthZeroBased: Int): Int {
         require(monthZeroBased in Calendar.JANUARY..Calendar.DECEMBER) {
             "monthZeroBased must be in 0..11 (Calendar.MONTH), was $monthZeroBased"

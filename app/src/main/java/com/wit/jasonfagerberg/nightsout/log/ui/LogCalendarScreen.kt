@@ -46,7 +46,10 @@ import java.util.Locale
 
 private val WEEKDAY_LABELS = listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")
 
+private const val DAYS_PER_WEEK = 7
+
 @Composable
+@Suppress("LongMethod")
 fun LogCalendarScreen(
     uiState: LogUiState,
     todayDate: Int,
@@ -165,6 +168,7 @@ fun LogCalendarScreen(
 }
 
 @Composable
+@Suppress("LongMethod", "LongParameterList")
 private fun MonthlyCalendar(
     viewYear: Int,
     viewMonthZeroBased: Int,
@@ -224,7 +228,7 @@ private fun MonthlyCalendar(
                 }
             }
             Spacer(Modifier.height(4.dp))
-            cells.chunked(7).forEach { week ->
+            cells.chunked(DAYS_PER_WEEK).forEach { week ->
                 Row(modifier = Modifier.fillMaxWidth()) {
                     week.forEach { date ->
                         CalendarDayCell(
@@ -239,7 +243,7 @@ private fun MonthlyCalendar(
                         )
                     }
                     // Pad a short final row so the grid keeps seven columns.
-                    repeat(7 - week.size) {
+                    repeat(DAYS_PER_WEEK - week.size) {
                         Box(modifier = Modifier.weight(1f).height(44.dp))
                     }
                 }
@@ -249,6 +253,7 @@ private fun MonthlyCalendar(
 }
 
 @Composable
+@Suppress("LongParameterList")
 private fun CalendarDayCell(
     date: Int,
     inDisplayedMonth: Boolean,
