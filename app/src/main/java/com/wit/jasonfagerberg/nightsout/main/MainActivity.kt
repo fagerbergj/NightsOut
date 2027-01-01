@@ -162,7 +162,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         androidx.activity.compose.BackHandler {
-            if (!navController.popBackStack()) {
+            if (currentRoute?.startsWith("add_drink") == true) {
+                // route system/gesture Back through navigateBack so abandoned edits clear EditStateHolder
+                addDrinkViewModel.navigateBack()
+            } else if (!navController.popBackStack()) {
                 onBackPressedDispatcher.onBackPressed()
             }
         }
