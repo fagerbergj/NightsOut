@@ -58,15 +58,32 @@ class BacCalculatorTest {
                 .isCloseTo(0.0638812785, within(1e-9))
     }
 
-    // original math divides by zero on unset weight; documented, not changed
+    // fresh install: unset weight must read 0.0, never NaN or Infinity
     @Test
-    fun `zero or blank weight divides by zero per original math`() {
+    fun `zero weight with drinks yields zero`() {
         val drinks = listOf(Drink(12.0, 5.0))
 
-        assertThat(BacCalculator.calculate(drinks, 0.0, true, 780, 780))
-                .isEqualTo(Double.POSITIVE_INFINITY)
-        assertThat(BacCalculator.calculate(emptyList(), 0.0, true, 780, 780).isNaN()).isTrue()
-        // blank weight input converts to NaN via Converter.stringToDouble("")
-        assertThat(BacCalculator.calculate(drinks, Double.NaN, true, 780, 780).isNaN()).isTrue()
+        assertThat(BacCalculator.calculate(drinks, 0.0, true, 780, 780)).isEqualTo(0.0)
+    }
+
+    @Test
+    fun `zero weight with no drinks yields zero`() {
+        assertThat(BacCalculator.calculate(emptyList(), 0.0, true, 780, 780)).isEqualTo(0.0)
+    }
+
+    @Test
+    fun `non-finite or negative weight yields zero`() {
+        val drinks = listOf(Drink(12.0, 5.0))
+
+        assertThat(BacCalculator.calculate(drinks, Double.NaN, true, 780, 780)).isEqualTo(0.0)
+        assertThat(BacCalculator.calculate(drinks, Double.POSITIVE_INFINITY, true, 780, 780)).isEqualTo(0.0)
+        assertThat(BacCalculator.calculate(drinks, Double.NEGATIVE_INFINITY, true, 780, 780)).isEqualTo(0.0)
+        assertThat(BacCalculator.calculate(drinks, -180.0, true, 780, 780)).isEqualTo(0.0)
+    }
+
+    @Test
+    fun `empty drink list with a valid weight yields zero`() {
+        assertThat(BacCalculator.calculate(emptyList(), 180.0, true, 780, 780)).isEqualTo(0.0)
+        assertThat(BacCalculator.calculate(emptyList(), 180.0, false, 780, 900)).isEqualTo(0.0)
     }
 }

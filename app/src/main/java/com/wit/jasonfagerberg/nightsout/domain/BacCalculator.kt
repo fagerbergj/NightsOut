@@ -14,15 +14,16 @@ object BacCalculator {
     class Drink(val volumeFluidOz: Double, val abvPercent: Double)
 
     /**
-     * @param weightLbs 0.0 divides by zero, yielding NaN (no drinks) or
-     * +Infinity (with drinks); preserved from the original math.
+     * A missing, zero, negative, or non-finite weight (e.g. an unconfigured
+     * profile on fresh install) yields 0.0, never NaN or Infinity.
      */
     fun calculate(drinks: List<Drink>, weightLbs: Double, male: Boolean,
                   startTimeMin: Int, endTimeMin: Int): Double {
+        if (!weightLbs.isFinite() || weightLbs <= 0.0) return 0.0
         val r = if (male) R_MALE else R_FEMALE
         val instantBac = (alcoholOz(drinks) * ALCOHOL_OZ_TO_BAC) / (weightLbs * r)
         val bac = instantBac - (hoursElapsed(startTimeMin, endTimeMin) * BAC_DECAY_PER_HOUR)
-        return if (bac < 0.0) 0.0 else bac
+        return if (!bac.isFinite() || bac < 0.0) 0.0 else bac
     }
 
     // total pure alcohol in fl oz across all drinks

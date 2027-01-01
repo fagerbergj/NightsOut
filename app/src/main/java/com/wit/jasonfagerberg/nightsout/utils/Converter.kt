@@ -24,8 +24,10 @@ class Converter {
         appThemeToDialogTheme.put(R.style.DarkAppTheme, android.R.style.Theme_Material_Dialog_Alert)
     }
 
+    // Unknown or blank measurements (e.g. a fresh install's stored "") fall back
+    // to lbs instead of throwing on a missing map entry.
     fun weightToLbs(weight: Double, weightMeasurement: String): Double {
-        return weight * weightConversionMap[weightMeasurement]!!
+        return weight * (weightConversionMap[weightMeasurement] ?: 1.0)
     }
 
     fun drinkVolumeToFluidOz(amount: Double, amountMeasurement: String): Double {
