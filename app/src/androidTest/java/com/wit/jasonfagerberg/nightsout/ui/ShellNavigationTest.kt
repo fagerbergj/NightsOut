@@ -9,9 +9,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
+import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 
 /**
  * Shell regression guard for #130: one top bar per destination, distinct nav icons.
@@ -68,6 +72,16 @@ class ShellNavigationTest {
         composeRule.onNodeWithText("Weight", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Male", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Female", useUnmergedTree = true).assertIsDisplayed()
+        // When unconfigured (fresh install on CI's clean emulator), the setup
+        // banner must be shown above the form; on a reused install with a
+        // saved profile it is hidden, so gate the assertion on the same
+        // profileInit source of truth the UI uses.
+        val profileInit = runBlocking {
+            GlobalContext.get().get<SettingsRepository>().profileInit.first()
+        }
+        if (!profileInit) {
+            composeRule.onNodeWithText("Set up your profile", useUnmergedTree = true).assertIsDisplayed()
+        }
     }
 
     @Test
