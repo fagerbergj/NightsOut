@@ -58,6 +58,20 @@ class BacCalculatorTest {
                 .isCloseTo(0.0638812785, within(1e-9))
     }
 
+    @Test
+    fun `hoursToSober is zero at or below the sober threshold`() {
+        assertThat(BacCalculator.hoursToSober(0.0)).isEqualTo(0.0)
+        assertThat(BacCalculator.hoursToSober(0.04)).isEqualTo(0.0)
+        assertThat(BacCalculator.hoursToSober(0.03)).isEqualTo(0.0)
+    }
+
+    @Test
+    fun `hoursToSober decays at point 015 per hour above the threshold`() {
+        // (0.10 - 0.04) / 0.015 = 4.0; (0.085 - 0.04) / 0.015 = 3.0
+        assertThat(BacCalculator.hoursToSober(0.10)).isCloseTo(4.0, within(1e-9))
+        assertThat(BacCalculator.hoursToSober(0.085)).isCloseTo(3.0, within(1e-9))
+    }
+
     // original math divides by zero on unset weight; documented, not changed
     @Test
     fun `zero or blank weight divides by zero per original math`() {

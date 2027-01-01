@@ -10,6 +10,7 @@ object BacCalculator {
     private const val R_FEMALE = 0.66
     private const val BAC_DECAY_PER_HOUR = 0.015
     private const val MINUTES_IN_DAY = 1440
+    private const val SOBER_THRESHOLD = 0.04
 
     class Drink(val volumeFluidOz: Double, val abvPercent: Double)
 
@@ -33,6 +34,10 @@ object BacCalculator {
         }
         return total
     }
+
+    // hours until BAC decays to the 0.04 sober threshold; zero when already below it
+    fun hoursToSober(bac: Double): Double =
+        if (bac <= SOBER_THRESHOLD) 0.0 else (bac - SOBER_THRESHOLD) / BAC_DECAY_PER_HOUR
 
     // wraps past midnight when end precedes start
     fun hoursElapsed(startTimeMin: Int, endTimeMin: Int): Double {
