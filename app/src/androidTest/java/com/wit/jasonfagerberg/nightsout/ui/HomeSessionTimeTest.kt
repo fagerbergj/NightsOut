@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.assertion.ViewAssertions
 import androidx.test.espresso.matcher.ViewMatchers
@@ -23,7 +24,9 @@ import org.junit.runner.RunWith
  *
  * Clicks use the merged semantics tree (the clickable parent carries the
  * OnClick action, per ShellNavigationTest); existence waits use the
- * unmerged tree.
+ * unmerged tree. The Session time card lives in a LazyColumn, so the chip
+ * is scrolled into view first - on a shorter viewport it may not be
+ * composed until the list scrolls toward it.
  */
 @RunWith(AndroidJUnit4::class)
 class HomeSessionTimeTest {
@@ -33,14 +36,23 @@ class HomeSessionTimeTest {
 
     @Test
     fun startChipOpensTimePickerAndDismisses() {
+        // scroll the chip into view (composing the LazyColumn item if needed)
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithText("START DRINKING", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
+            try {
+                composeRule.onNodeWithText("START DRINKING", useUnmergedTree = true)
+                    .performScrollTo()
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
         }
         composeRule.onNodeWithText("START DRINKING").performClick()
         // the Android TimePickerDialog is not part of the Compose semantics
         // tree; wait for its neutral "Now" button before pressing back so
-        // the back press dismisses the dialog, not the activity
+        // the back press dismisses the dialog, not the activity. Catch
+        // Throwable: a found-but-not-yet-displayed button throws an Error,
+        // not an Exception, and must retry rather than fail the test.
         val deadline = System.currentTimeMillis() + 10_000
         var dialogShown = false
         while (System.currentTimeMillis() < deadline && !dialogShown) {
@@ -48,17 +60,22 @@ class HomeSessionTimeTest {
                 Espresso.onView(ViewMatchers.withText("Now"))
                     .check(ViewAssertions.matches(ViewMatchers.isDisplayed()))
                 dialogShown = true
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
                 Thread.sleep(200)
             }
         }
         assertTrue("TimePickerDialog did not open from the START chip", dialogShown)
         Espresso.pressBack()
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithText("START DRINKING", useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
+            try {
+                composeRule.onNodeWithText("START DRINKING", useUnmergedTree = true)
+                    .performScrollTo()
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
         }
-        composeRule.onNodeWithText("START DRINKING", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -81,5 +98,6 @@ class HomeSessionTimeTest {
             composeRule.onAllNodesWithText("Tonight", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithText("Tonight", useUnmergedTree = true).assertIsDisplayed()
     }
 }
