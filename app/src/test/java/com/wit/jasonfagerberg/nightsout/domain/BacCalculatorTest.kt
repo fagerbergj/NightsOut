@@ -39,6 +39,18 @@ class BacCalculatorTest {
                 .isCloseTo(0.0638812785, within(1e-9))
     }
 
+    // The dialog's time-to-sober uses these same public constants, so a
+    // change here must move both the calculator and the estimate together.
+    @Test
+    fun `decay and sober constants are the shared values`() {
+        assertThat(BacCalculator.BAC_DECAY_PER_HOUR).isEqualTo(0.015)
+        assertThat(BacCalculator.SOBER_THRESHOLD).isEqualTo(0.04)
+        val drinks = listOf(Drink(48.0, 5.0))
+        val atStart = BacCalculator.calculate(drinks, 180.0, true, 780, 780)
+        val afterOneHour = BacCalculator.calculate(drinks, 180.0, true, 780, 840)
+        assertThat(atStart - afterOneHour).isCloseTo(BacCalculator.BAC_DECAY_PER_HOUR, within(1e-9))
+    }
+
     @Test
     fun `bac clamps to zero when decay exceeds instant bac`() {
         val drinks = listOf(Drink(12.0, 5.0))

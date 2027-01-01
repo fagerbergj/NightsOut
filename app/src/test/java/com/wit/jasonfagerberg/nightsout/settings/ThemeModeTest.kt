@@ -28,6 +28,24 @@ class ThemeModeTest {
         assertEquals(false, isDarkForMode(ThemeMode.LIGHT, true))
     }
 
+    // The resolution the legacy activities (Add Drink, Manage DB, Settings)
+    // now perform: stored mode + legacy resource + OS flag -> darkness.
+    @Test
+    fun `legacy activities resolve darkness from stored mode and OS`() {
+        fun resolvedDark(stored: String, legacy: Int, systemDark: Boolean): Boolean =
+            isDarkForMode(themeModeFromStored(stored, legacy), systemDark)
+
+        // System on a dark OS is dark even though the legacy key is the light style
+        assertEquals(true, resolvedDark("system", R.style.AppTheme, true))
+        assertEquals(false, resolvedDark("system", R.style.AppTheme, false))
+        // A stored explicit mode overrides both the legacy key and the OS
+        assertEquals(true, resolvedDark("dark", R.style.AppTheme, false))
+        assertEquals(false, resolvedDark("light", R.style.DarkAppTheme, true))
+        // Unset falls back to the legacy key, ignoring the OS
+        assertEquals(true, resolvedDark("", R.style.DarkAppTheme, false))
+        assertEquals(false, resolvedDark("", R.style.AppTheme, true))
+    }
+
     @Test
     fun `stored values and legacy resources round-trip`() {
         assertEquals("light", ThemeMode.LIGHT.toStoredValue())
