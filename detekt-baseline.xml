@@ -10,9 +10,6 @@
     <ID>FunctionNaming:ProfileScreen.kt$private fun _showRemoveDialog( ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, drink: Drink, onChanged: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:Theme.kt$fun ComposeShapes()</ID>
     <ID>FunctionNaming:Theme.kt$fun ComposeTypography()</ID>
-    <ID>ImplicitDefaultLocale:AddDrinkScreen.kt$String.format("%.2f%%", source.abv)</ID>
-    <ID>ImplicitDefaultLocale:BacInfoDialog.kt$BacInfoDialog$String.format("%.2f", _standardDrinksConsumed)</ID>
-    <ID>ImplicitDefaultLocale:BacInfoDialog.kt$BacInfoDialog$String.format("%.3f", _bac)</ID>
     <ID>LongMethod:AddDrinkScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel)</ID>
     <ID>LongMethod:HomeScreen.kt$@Composable fun DrinkListItem( drink: Drink, onDelete: () -&gt; Unit, onFavoriteToggle: (Drink) -&gt; Unit )</ID>
     <ID>LongMethod:HomeScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen( viewModel: HomeViewModel, onAddDrinkClicked: () -&gt; Unit, onDrinksLoadFailed: () -&gt; Unit = {} )</ID>
@@ -120,7 +117,6 @@
     <ID>MaxLineLength:AddDrinkScreen.kt$keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal)</ID>
     <ID>MaxLineLength:AddDrinkScreen.kt$measurements = LocalContext.current.resources.getStringArray(R.array.volume_measurements)?.toList() ?: emptyList()</ID>
     <ID>MaxLineLength:AddDrinkScreen.kt$private</ID>
-    <ID>MaxLineLength:BacInfoDialog.kt$BacInfoDialog$_currentDialog!!.findViewById&lt;TextView&gt;(R.id.text_bac_info_title).text = "BAC Level: " + String.format("%.3f", _bac)</ID>
     <ID>MaxLineLength:BacInfoDialog.kt$BacInfoDialog$val toast = android.widget.Toast.makeText(ctx, "BAC after ${time.first} hours and ${time.second} minuets: $pointBac", android.widget.Toast.LENGTH_SHORT)</ID>
     <ID>MaxLineLength:BacNotificationService.kt$BacNotificationService$(getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(Constants.CHANNEL.BAC.hashCode())</ID>
     <ID>MaxLineLength:Converter.kt$Converter$return yearMonthDayTo8DigitString(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH))</ID>
@@ -155,7 +151,6 @@
     <ID>MaxLineLength:ProfileScreen.kt$modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).weight(1f).verticalScroll(rememberScrollState())</ID>
     <ID>MaxLineLength:ProfileScreen.kt$private</ID>
     <ID>MaxLineLength:ProfileScreen.kt$style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
-    <ID>MaxLineLength:ProfileViewModel.kt$ProfileViewModel$val sameWeight = try { weightText.toDoubleOrNull()?.let { Math.abs(it - currentWeight) &lt;= 0.01 } ?: true } catch (_: Exception) { true }</ID>
     <ID>MaxLineLength:ProfileViewModel.kt$ProfileViewModel$viewModelScope.launch { settingsRepo.profileWeight.collect { w -&gt; _uiState.value = _uiState.value.copy(weightText = w.toString()) } }</ID>
     <ID>MaxLineLength:ProfileViewModel.kt$ProfileViewModel$viewModelScope.launch { settingsRepo.profileWeightMeasurement.collect { m -&gt; if (m in listOf("kg", "lbs")) _uiState.value = _uiState.value.copy(weightMeasurement = m) } }</ID>
     <ID>MaxLineLength:SettingsActivity.kt$SettingsActivity$val</ID>
@@ -186,10 +181,6 @@
     <ID>ReturnCount:DatabaseAdoption.kt$DatabaseAdoption$private fun needsNormalization(db: SQLiteDatabase, table: String, pkColumn: String): Boolean</ID>
     <ID>ReturnCount:ProfileViewModel.kt$ProfileViewModel$private suspend fun doSave(): SaveResult</ID>
     <ID>SpreadOperator:AppModule.kt$(*UuidMigration.ALL)</ID>
-    <ID>SwallowedException:DatabaseMigrations.kt$UuidMigration$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:DatabaseMigrations.kt$UuidMigration$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:LogScreenHost.kt$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ProfileViewModel.kt$ProfileViewModel$e: Exception</ID>
     <ID>TooManyFunctions:AddDrinkViewModel.kt$AddDrinkViewModel : ViewModel</ID>
     <ID>TooManyFunctions:Converter.kt$Converter</ID>
     <ID>TooManyFunctions:DatabaseMigrations.kt$UuidMigration : Migration</ID>

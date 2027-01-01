@@ -10,6 +10,7 @@ import com.wit.jasonfagerberg.nightsout.R
 import com.jjoe64.graphview.GraphView
 import com.jjoe64.graphview.series.DataPoint
 import com.jjoe64.graphview.series.LineGraphSeries
+import java.util.Locale
 
 class BacInfoDialog(
     context: Context
@@ -54,14 +55,15 @@ class BacInfoDialog(
         _currentDialog!!.show()
         setupBacDeclineChart(_currentDialog!!)
 
-        _currentDialog!!.findViewById<TextView>(R.id.text_bac_info_title).text = "BAC Level: " + String.format("%.3f", _bac)
+        _currentDialog!!.findViewById<TextView>(R.id.text_bac_info_title).text =
+            "BAC Level: " + String.format(Locale.getDefault(), "%.3f", _bac)
 
         var hoursMin = _converter.decimalTimeToHoursAndMinuets(_drinkingDuration)
         var hoursMinStrings = _converter.hoursAndMinuetsToTwoDigitStrings(hoursMin)
         val durationString = "${hoursMinStrings.first} hours  ${hoursMinStrings.second} min"
         _currentDialog!!.findViewById<TextView>(R.id.text_bac_info_duration).text = durationString
 
-        val standardDrinksString = String.format("%.2f", _standardDrinksConsumed) + " drinks"
+        val standardDrinksString = String.format(Locale.getDefault(), "%.2f", _standardDrinksConsumed) + " drinks"
         _currentDialog!!.findViewById<TextView>(R.id.text_bac_info_standard_drinks).text = standardDrinksString
 
         val hoursToSober = if ((_bac - 0.04) / 0.015 < 0) 0.0 else (_bac - 0.04) / 0.015

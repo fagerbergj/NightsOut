@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 data class ProfileUiState(
     val sex: Boolean? = null,
@@ -60,7 +61,7 @@ class ProfileViewModel(
         val sex = uis.sex
         val weightStr = uis.weightText
         if (sex == null || weightStr.isEmpty()) return SaveResult.Invalid
-        val w = try { weightStr.toDouble() } catch (_: Exception) { return SaveResult.Invalid }
+        val w = weightStr.toDoubleOrNull() ?: return SaveResult.Invalid
         if (w < 20) return SaveResult.Invalid
         return try {
             settingsRepo.setProfileInit(true)
@@ -68,13 +69,13 @@ class ProfileViewModel(
             settingsRepo.setProfileWeight(w.toFloat())
             settingsRepo.setProfileWeightMeasurement(uis.weightMeasurement)
             SaveResult.Success
-        } catch (e: Exception) { SaveResult.Error(e) }
+        } catch (e: IOException) { SaveResult.Error(e) }
     }
 
     fun hasUnsavedData(currentSex: Boolean?, currentWeight: Double, currentMeas: String): Boolean =
         with(_uiState.value) {
             val sameSex = sex == null || sex == currentSex
-            val sameWeight = try { weightText.toDoubleOrNull()?.let { Math.abs(it - currentWeight) <= 0.01 } ?: true } catch (_: Exception) { true }
+            val sameWeight = weightText.toDoubleOrNull()?.let { Math.abs(it - currentWeight) <= 0.01 } ?: true
             sameSex && sameWeight && (weightMeasurement == currentMeas)
         }.not()
 }
