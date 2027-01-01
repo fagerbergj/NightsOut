@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -21,11 +20,8 @@ class SettingsViewModel(
         .onStart { emit(false) }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    val showDarkMode: StateFlow<Boolean> = repository.activeTheme
-        .map { activeThemeIsDark(it) }
-        .onStart { emit(false) }
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
+    // All entry points now resolve darkness from themeMode + isSystemInDarkTheme,
+    // so the legacy-only showDarkMode flow is gone.
     val themeMode: StateFlow<ThemeMode> = combine(repository.activeThemeMode, repository.activeTheme) { mode, legacy ->
         themeModeFromStored(mode, legacy)
     }
