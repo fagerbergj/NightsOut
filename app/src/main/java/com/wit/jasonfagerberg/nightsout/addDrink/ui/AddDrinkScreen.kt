@@ -1,7 +1,5 @@
 package com.wit.jasonfagerberg.nightsout.addDrink.ui
 
-import java.util.Locale
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -339,7 +338,10 @@ private fun AlcoholSourceCard(source: com.wit.jasonfagerberg.nightsout.addDrink.
             modifier = Modifier.padding(12.dp)
         ) {
             Text("#${index + 1}", fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
-            Text(String.format(Locale.getDefault(), "%.2f%%", source.abv), modifier = Modifier.weight(1f))
+            Text(
+                String.format(LocalLocale.current.platformLocale, "%.2f%%", source.abv),
+                modifier = Modifier.weight(1f)
+            )
             Text(source.amount.toString(), modifier = Modifier.weight(1f))
             Text(source.measurement, modifier = Modifier.weight(1f))
         }
