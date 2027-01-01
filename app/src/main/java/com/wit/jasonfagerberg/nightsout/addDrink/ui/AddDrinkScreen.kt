@@ -1,8 +1,7 @@
 package com.wit.jasonfagerberg.nightsout.addDrink.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,27 +10,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +52,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wit.jasonfagerberg.nightsout.R
+import com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel
+import com.wit.jasonfagerberg.nightsout.addDrink.AlcoholSource
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 
@@ -55,7 +61,7 @@ import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddDrinkScreen(
-    viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel,
+    viewModel: AddDrinkViewModel,
     isDarkMode: Boolean = false,
     onToggleTheme: ((Boolean) -> Unit)? = null
 ) {
@@ -63,86 +69,57 @@ fun AddDrinkScreen(
     val ingredientsList by viewModel.complexIngredients.collectAsState()
     var complexChecked by remember { mutableStateOf(uiState.complexMode) }
     var showConfirmDialog by remember { mutableStateOf<String?>(null) }
+    val focusManager = LocalFocusManager.current
+    val measurements = LocalContext.current.resources
+        .getStringArray(R.array.volume_measurements)?.toList() ?: emptyList()
 
     Scaffold(
         topBar = {
             NightsOutTopAppBar(
                 title = stringResource(R.string.add_drink),
                 navigationIcon = {
-                    IconButton(onClick = viewModel::navigateBack) {
+                    IconButton(onClick = {
+                        // clear focus/keyboard first so Back works on the first tap
+                        focusManager.clearFocus(force = true)
+                        viewModel.navigateBack()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = viewModel::toggleFavorite) {
+                        Icon(
+                            imageVector = if (uiState.favorited) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            contentDescription = stringResource(R.string.favorite_drink),
+                            tint = if (uiState.favorited) MaterialTheme.colorScheme.error
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 },
                 isDarkMode = isDarkMode,
                 onToggleTheme = onToggleTheme
             )
         },
+        // sticky footer: only the primary CTA, so the scrollable form never clips behind it
         bottomBar = {
-            Column {
-                // Favorites horizontal list
-                if (uiState.favorites.isNotEmpty()) {
-                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        Text(stringResource(R.string.favorites_quick_fill), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                    }
-                    Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(8.dp)) {
-                            itemsIndexed(uiState.favorites) { _, drink ->
-                                FavoriteDrinkCard(drink) { selected -> viewModel.onDrinkSelected(selected) }
-                            }
-                        }
-                    }
-                }
-
-                // Recents horizontal list  
-                if (uiState.recents.isNotEmpty()) {
-                    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        Text(stringResource(R.string.recents_quick_fill), fontSize = 16.sp, fontWeight = FontWeight.Medium)
-                    }
-                    Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(8.dp)) {
-                            itemsIndexed(uiState.recents) { _, drink ->
-                                RecentDrinkCard(drink) { selected -> viewModel.onDrinkSelected(selected) }
-                            }
-                        }
-                    }
-                }
-
-                // Submit + menu
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        TextButton(onClick = { showConfirmDialog = "clear_favorites" }) { 
-                            Text(stringResource(R.string.clear_favorites_list)) 
-                        }
-                        TextButton(onClick = { showConfirmDialog = "clear_recents" }) { 
-                            Text(stringResource(R.string.clear_recents_list)) 
-                        }
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    ) {
-                        IconButton(onClick = viewModel::toggleFavorite) {
-                            Text(
-                                if (uiState.favorited) "\uD83D\uDC96" else "\u2661",
-                                fontSize = 28.sp,
-                                color = if (uiState.favorited) MaterialTheme.colorScheme.error
-                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
-                        }
-                    }
-                    Button(
-                        onClick = { viewModel.submitDrinkAsync() },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (uiState.favorited) MaterialTheme.colorScheme.error
-                                else MaterialTheme.colorScheme.primary,
-                            contentColor = if (uiState.favorited) MaterialTheme.colorScheme.onError
-                                else MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Text(if (uiState.favorited) stringResource(R.string.add_and_favorite) else stringResource(R.string.add), fontSize = 18.sp)
-                    }
-                }
+            Button(
+                onClick = { viewModel.submitDrinkAsync() },
+                enabled = !uiState.submitting,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (uiState.favorited) MaterialTheme.colorScheme.error
+                        else MaterialTheme.colorScheme.primary,
+                    contentColor = if (uiState.favorited) MaterialTheme.colorScheme.onError
+                        else MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Text(
+                    if (uiState.favorited) stringResource(R.string.add_and_favorite)
+                    else stringResource(R.string.add),
+                    fontSize = 18.sp
+                )
             }
         }
     ) { innerPadding ->
@@ -153,6 +130,54 @@ fun AddDrinkScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (uiState.favorites.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.favorites_quick_fill),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.favorites.forEach { drink ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { viewModel.onDrinkSelected(drink) },
+                                label = { Text(drink.name) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (uiState.recents.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.recents_quick_fill),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        uiState.recents.forEach { drink ->
+                            FilterChip(
+                                selected = false,
+                                onClick = { viewModel.onDrinkSelected(drink) },
+                                label = { Text(drink.name) }
+                            )
+                        }
+                    }
+                }
+            }
+
             // Drink name autocomplete
             item {
                 var showSuggestions by remember { mutableStateOf(false) }
@@ -163,7 +188,7 @@ fun AddDrinkScreen(
                 ) {
                     OutlinedTextField(
                         value = uiState.name,
-                        onValueChange = { text -> 
+                        onValueChange = { text ->
                             viewModel.onNameChanged(text)
                             viewModel.onSearchChanged(text)
                         },
@@ -211,27 +236,47 @@ fun AddDrinkScreen(
                 )
             }
 
-            // Amount input + measurement dropdown
+            // Amount input + visible unit badge
             item {
                 Text(stringResource(R.string.amount), fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                var measurementExpanded by remember { mutableStateOf(false) }
-                ExposedDropdownMenuBox(
-                    expanded = measurementExpanded,
-                    onExpandedChange = { measurementExpanded = it },
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedTextField(
                         value = uiState.amountText,
                         onValueChange = viewModel::onAmountChanged,
-                        modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),
+                        modifier = Modifier.weight(1f),
                         supportingText = if ("amount" in uiState.inputErrors) { { Text("Invalid input") } } else null,
                         isError = "amount" in uiState.inputErrors,
                         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     )
-                    ExposedDropdownMenu(expanded = measurementExpanded, onDismissRequest = { measurementExpanded = false }) {
-                        MeasurementOptions(
-                            measurements = LocalContext.current.resources.getStringArray(R.array.volume_measurements)?.toList() ?: emptyList(),
-                            onSelect = { meas -> viewModel.onMeasurementChanged(meas); measurementExpanded = false }
+                    Surface(
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Text(
+                            text = unitDisplayLabel(uiState.measurement),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+
+            // Visible unit selector — the selected unit is always on screen
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    measurements.forEach { meas ->
+                        FilterChip(
+                            selected = meas == uiState.measurement,
+                            onClick = { viewModel.onMeasurementChanged(meas) },
+                            label = { Text(unitDisplayLabel(meas)) }
                         )
                     }
                 }
@@ -265,6 +310,17 @@ fun AddDrinkScreen(
                 }
             }
 
+            item {
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { showConfirmDialog = "clear_favorites" }) {
+                        Text(stringResource(R.string.clear_favorites_list))
+                    }
+                    TextButton(onClick = { showConfirmDialog = "clear_recents" }) {
+                        Text(stringResource(R.string.clear_recents_list))
+                    }
+                }
+            }
+
             // Spacer so content doesn't hide behind bottomBar
             item { Spacer(modifier = Modifier.height(8.dp)) }
         }
@@ -290,34 +346,13 @@ fun AddDrinkScreen(
     }
 }
 
-@Composable
-private fun MeasurementOptions(measurements: List<String>, onSelect: (String) -> Unit) {
-    measurements.forEach { meas ->
-        DropdownMenuItem(
-            onClick = { onSelect(meas) },
-            text = { Text(meas) }
-        )
-    }
-}
-
-@Composable
-private fun FavoriteDrinkCard(drink: com.wit.jasonfagerberg.nightsout.models.Drink, onClick: (com.wit.jasonfagerberg.nightsout.models.Drink) -> Unit) {
-    NightsOutCard(modifier = Modifier.padding(4.dp), onClick = { onClick(drink) }) {
-        Text(drink.name, fontWeight = FontWeight.Medium, modifier = Modifier.padding(8.dp))
-    }
-}
-
-@Composable
-private fun RecentDrinkCard(drink: com.wit.jasonfagerberg.nightsout.models.Drink, onClick: (com.wit.jasonfagerberg.nightsout.models.Drink) -> Unit) {
-    NightsOutCard(modifier = Modifier.padding(4.dp), onClick = { onClick(drink) }) {
-        Text(drink.name, fontWeight = FontWeight.Medium, modifier = Modifier.padding(8.dp))
-    }
-}
+private fun unitDisplayLabel(measurement: String): String =
+    if (measurement == "wine glasses") "wine" else measurement
 
 @Composable
 private fun AlcoholSourceCard(
-    source: com.wit.jasonfagerberg.nightsout.addDrink.AlcoholSource,
-    viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel,
+    source: AlcoholSource,
+    viewModel: AddDrinkViewModel,
     index: Int
 ) {
     var showConfirm by remember { mutableStateOf(false) }
@@ -354,3 +389,4 @@ private fun AlcoholSourceCard(
         }
     }
 }
+
