@@ -26,12 +26,15 @@ import com.wit.jasonfagerberg.nightsout.home.HomeViewModel
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.ui.theme.LocalNightsOutColors
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutSection
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 import com.wit.jasonfagerberg.nightsout.ui.theme.semanticColor
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.delay
 
 @Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +93,16 @@ fun HomeScreen(
         )
     }
 
-    val today = remember {
+    // Roll the subtitle over at midnight even if the composition stays alive.
+    var dayKey by remember { mutableStateOf(System.currentTimeMillis() / TimeUnit.DAYS.toMillis(1)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = System.currentTimeMillis()
+            delay(TimeUnit.DAYS.toMillis(1) - now % TimeUnit.DAYS.toMillis(1) + TimeUnit.SECONDS.toMillis(1))
+            dayKey = System.currentTimeMillis() / TimeUnit.DAYS.toMillis(1)
+        }
+    }
+    val today = remember(dayKey) {
         SimpleDateFormat("EEEE, MMMM d", Locale.US).format(Date())
     }
     Scaffold(
@@ -120,10 +132,14 @@ fun HomeScreen(
             Text(stringResource(R.string.add_drink), fontSize = 18.sp)
         }
 
-        Row(
+        NightsOutSection(
+            title = stringResource(R.string.drinking_window),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -152,6 +168,7 @@ fun HomeScreen(
                     textStyle = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)
                 )
             }
+        }
         }
 
         HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))

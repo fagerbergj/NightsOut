@@ -3,6 +3,7 @@
     <string name="fragment_profile_name">Profile</string>
     <string name="add_drink">Add Drink</string>
     <string name="save_profile">Save Profile</string>
+    <string name="drinking_window">Drinking Window</string>
     <string name="start_drinking">Start Drinking</string>
     <string name="end_drinking">End Drinking</string>
     <string name="log_session">Log Session</string>

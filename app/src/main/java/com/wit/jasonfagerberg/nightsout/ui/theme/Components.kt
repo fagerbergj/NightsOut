@@ -81,7 +81,7 @@ fun NightsOutCard(
     )
 }
 
-/** Titled section grouping used by Home, Log, Profile, and Add Drink. */
+/** Titled section grouping, e.g. the drinking-window controls on Home. */
 @Composable
 fun NightsOutSection(
     title: String,
