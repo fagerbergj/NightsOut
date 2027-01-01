@@ -1,7 +1,9 @@
 package com.wit.jasonfagerberg.nightsout.models
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.Test
+import java.util.Calendar
 import java.util.Locale
 
 class LogHeaderTest {
@@ -36,6 +38,34 @@ class LogHeaderTest {
         assertThat(LogHeader(date = 20190802, bac = 15.0, duration = 112.0).dateString).isEqualTo("2nd of September")
         assertThat(LogHeader(date = 20190901, bac = 15.0, duration = 112.0).dateString).isEqualTo("1st of October")
         assertThat(LogHeader(date = 20191012, bac = 15.0, duration = 112.0).dateString).isEqualTo("12th of November")
+    }
+
+    @Test
+    fun `january 2027 pin uses zero based month for January`() {
+        Locale.setDefault(Locale.US)
+        val header = LogHeader(date = 20270001, bac = 15.0, duration = 112.0)
+        assertThat(header.year).isEqualTo(2027)
+        assertThat(header.month).isEqualTo(0)
+        assertThat(header.month).isEqualTo(Calendar.JANUARY)
+        assertThat(header.day).isEqualTo(1)
+        assertThat(header.monthName).isEqualTo("January")
+        assertThat(header.dateString).isEqualTo("January 1st")
+    }
+
+    @Test
+    fun `december 2027 pin uses zero based month eleven`() {
+        Locale.setDefault(Locale.US)
+        val header = LogHeader(date = 20271131, bac = 15.0, duration = 112.0)
+        assertThat(header.month).isEqualTo(11)
+        assertThat(header.month).isEqualTo(Calendar.DECEMBER)
+        assertThat(header.monthName).isEqualTo("December")
+        assertThat(header.dateString).isEqualTo("December 31st")
+    }
+
+    @Test
+    fun `out of range month segment throws`() {
+        assertThatThrownBy { LogHeader(date = 20271201) }
+            .isInstanceOf(IllegalArgumentException::class.java)
     }
 
     @Test

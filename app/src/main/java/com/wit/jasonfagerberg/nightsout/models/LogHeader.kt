@@ -4,6 +4,13 @@ import com.wit.jasonfagerberg.nightsout.utils.Converter
 import java.text.DateFormatSymbols
 import java.util.Locale
 
+/**
+ * A logged session for one day.
+ *
+ * [date] is an 8-digit key whose month segment is zero-based `Calendar.MONTH`
+ * (January is `00`, December is `11`), matching the keys stored in the log
+ * tables; see `LogDateKeys`. [month] therefore holds that zero-based value.
+ */
 class LogHeader(val date: Int, val bac: Double = 0.0, val duration: Double = 0.0) {
     private val converter = Converter()
     private val durationHoursMinuets = converter.decimalTimeToHoursAndMinuets(duration)
@@ -13,7 +20,12 @@ class LogHeader(val date: Int, val bac: Double = 0.0, val duration: Double = 0.0
     val year = Integer.parseInt(date.toString().substring(0, 4))
     val month = Integer.parseInt(date.toString().substring(4, 6))
     val day = Integer.parseInt(date.toString().substring(6, 8))
-    val monthName = DateFormatSymbols().months[month]!!
+
+    init {
+        require(month in 0..11) { "month segment must be 0..11 (Calendar.MONTH), was $month" }
+    }
+
+    val monthName = DateFormatSymbols(Locale.getDefault()).months[month]
     var durationString: String = "$durationHours:$durationMinuets"
     val dateString: String
 
