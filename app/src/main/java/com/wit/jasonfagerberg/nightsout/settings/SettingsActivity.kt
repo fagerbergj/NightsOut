@@ -28,23 +28,17 @@ class SettingsActivity : NightsOutActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        supportActionBar?.let { actionBar ->
-            actionBar.title = getString(R.string.settings)
-            actionBar.setDisplayHomeAsUpEnabled(true)
-            actionBar.setDisplayShowHomeEnabled(true)
-            actionBar.setHomeAsUpIndicator(R.drawable.arrow_back_white_24dp)
-        }
-
         setContentView(ComposeView(this).apply {
             setContent {
                 val darkMode by viewModel.showDarkMode.collectAsStateWithLifecycle()
                 val showBac by viewModel.showBacNotification.collectAsStateWithLifecycle()
                 val use24h by viewModel.use24HourTime.collectAsStateWithLifecycle()
-                NightsOutTheme(darkMode = darkMode, dynamicColor = true) {
+                NightsOutTheme(darkMode = darkMode) {
                     SettingsScreen(
                         showBac = showBac,
                         isDarkMode = darkMode,
                         use24h = use24h,
+                        onBack = { this@SettingsActivity.onBackPressedDispatcher.onBackPressed() },
                         onToggleBac = { enabled ->
                             lifecycleScope.launch {
                                 repository.setShowBacNotification(enabled)

@@ -25,7 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,7 +37,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -45,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.dialogs.LightSimpleDialog
 import com.wit.jasonfagerberg.nightsout.models.Drink
-import com.wit.jasonfagerberg.nightsout.ui.theme.ThemeShades
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -57,8 +56,13 @@ fun android.content.Context.showToast(message: String, isLong: Boolean = false) 
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+@Suppress("LongMethod")
 @Composable
-fun ProfileScreen(viewModel: ProfileViewModel) {
+fun ProfileScreen(
+    viewModel: ProfileViewModel,
+    isDarkMode: Boolean = false,
+    onToggleTheme: ((Boolean) -> Unit)? = null
+) {
     val uiState by viewModel.uiState.collectAsState()
     val acts = LocalProfileActions.current
     val ctx = acts.context
@@ -69,16 +73,20 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
     val favoritesSnapshot = remember(favoritesVersion) { acts.favoritesList.toList() }
     val onFavoritesChanged: () -> Unit = { favoritesVersion++ }
 
-    Surface(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-
-            if (uiState.sex != null) {
-                androidx.compose.material3.TopAppBar(
-                    title = { Text(ctx.getString(R.string.fragment_profile_name)) },
-                    actions = { _OverflowMenuButton(ctx, acts, scope, onFavoritesChanged) }
-                )
-            }
-
+    Scaffold(
+        topBar = {
+            NightsOutTopAppBar(
+                title = ctx.getString(R.string.fragment_profile_name),
+                isDarkMode = isDarkMode,
+                onToggleTheme = onToggleTheme,
+                actions = { _OverflowMenuButton(ctx, acts, scope, onFavoritesChanged) }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).weight(1f).verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -87,11 +95,11 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                 Spacer(modifier = Modifier.height(24.dp))
                 _WeightRow(uiState, viewModel)
                 Spacer(modifier = Modifier.height(32.dp))
-                HorizontalDivider(color = ThemeShades.DividerGray, modifier = Modifier.fillMaxWidth())
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.fillMaxWidth())
                 Spacer(modifier = Modifier.height(16.dp))
                _FavoritesHeader(ctx)
 
-                HorizontalDivider(color = ThemeShades.DividerGray, modifier = Modifier.fillMaxWidth())
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.fillMaxWidth())
 
                 if (favoritesSnapshot.isEmpty()) {
                     TextButton(onClick = acts.onAddFavorite, modifier = Modifier.padding(vertical = 16.dp)) {
@@ -116,7 +124,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                     onClick = { viewModel.saveProfile(ctx) },
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).padding(horizontal = 16.dp),
                 ) {
-                     Text(ctx.getString(R.string.save_profile), color = ThemeShades.ButtonActiveRed)
+                     Text(ctx.getString(R.string.save_profile), color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -140,9 +148,10 @@ private fun _SexRow(state: ProfileUiState, vm: ProfileViewModel) {
 @Composable
 private fun _SexButton(pressed: Boolean, label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.width(136.dp).height(60.dp)) {
-         val bgColor = if (pressed) ThemeShades.ButtonActiveRed else ThemeShades.ButtonInactiveBg
+        val bgColor = if (pressed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHigh
+        val textColor = if (pressed) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurface
         Box(modifier = Modifier.fillMaxSize().background(bgColor)) {
-            Text(label, color = Color.White, modifier = Modifier.align(Alignment.Center))
+            Text(label, color = textColor, modifier = Modifier.align(Alignment.Center))
         }
     }
 }
@@ -178,7 +187,7 @@ private fun FavoritesRow(favorites: List<Drink>, onClick: (Drink) -> Unit) {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.error)
             ) {
                 Text(
-                    text = drink.name, color = Color.White, textAlign = TextAlign.Center,
+                    text = drink.name, color = MaterialTheme.colorScheme.onError, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(12.dp),
                     style = androidx.compose.material3.MaterialTheme.typography.titleSmall
                 )
@@ -243,10 +252,11 @@ private fun _OverflowMenuButton(ctx: android.content.Context, acts: ProfileActio
 
 @Composable
 private fun _UnitChip(unit: String, selected: Boolean, onClick: () -> Unit) {
-    val bgColor = if (selected) ThemeShades.ButtonActiveRed else ThemeShades.ButtonInactiveBg
+    val bgColor = if (selected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHigh
+    val textColor = if (selected) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurface
     OutlinedButton(onClick = onClick, modifier = Modifier.width(48.dp).height(32.dp)) {
         Box(modifier = Modifier.fillMaxSize().background(bgColor)) {
-            Text(unit.uppercase(), color = Color.White, modifier = Modifier.align(Alignment.Center))
+            Text(unit.uppercase(), color = textColor, modifier = Modifier.align(Alignment.Center))
         }
     }
 }

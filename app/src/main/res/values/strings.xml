@@ -78,6 +78,10 @@
     <string name="theme">Theme</string>
     <string name="time">Time</string>
     <string name="use_24_hour_time">Use 24 Hour Time</string>
+    <string name="tonight">Tonight</string>
+    <string name="drink_log">Drink Log</string>
+    <string name="toggle_theme">Toggle theme</string>
+    <string name="back">Back</string>
     <string-array name="volume_measurements">
         <item>ml</item>
         <item>oz</item>

@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.wit.jasonfagerberg.nightsout.models.Drink
-import com.wit.jasonfagerberg.nightsout.ui.theme.ThemeShades
 
 @Composable
 fun DrinkCard(drink: Drink) {
@@ -50,7 +49,7 @@ fun LogHeaderRow(logHeader: com.wit.jasonfagerberg.nightsout.models.LogHeader) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ThemeShades.LightBlueHeader)
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -58,19 +57,19 @@ fun LogHeaderRow(logHeader: com.wit.jasonfagerberg.nightsout.models.LogHeader) {
             Text(
                 text = logHeader.dateString,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Row {
                 Text(
                     text = "Duration: ${logHeader.durationString}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = "Bac: ${"%.3f".format(logHeader.bac)}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f)
                 )
             }

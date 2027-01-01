@@ -26,10 +26,10 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.models.Drink
-import com.wit.jasonfagerberg.nightsout.ui.theme.ThemeShades
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 import java.util.UUID
 
 /** Main ManageDB Compose screen: toolbar, search bar, drink list, clean/reset buttons. */
@@ -61,13 +61,12 @@ fun ManageDBScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.fragment_manage_db_name)) },
+            NightsOutTopAppBar(
+                title = stringResource(R.string.fragment_manage_db_name),
                 navigationIcon = {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack, "Back",
-                        Modifier.padding(start = 12.dp).clickable(onClick = onBack)
-                    )
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+                    }
                 }
             )
         }
@@ -82,7 +81,7 @@ fun ManageDBScreen(
                     modifier = Modifier.weight(1f),
                     decorationBox = { innerTextField ->
                         Box(Modifier.fillMaxWidth()
-                            .background(ThemeShades.SearchBarBg, MaterialTheme.shapes.medium)
+                            .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium)
                             .padding(horizontal = 16.dp, vertical = 10.dp)) {
                                 if (searchQuery.isEmpty()) Text(stringResource(R.string.search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     innerTextField()
@@ -95,7 +94,7 @@ fun ManageDBScreen(
                 itemsIndexed(drinks) { idx: Int, drink: Drink ->
                     ManageDBDrinkListItem(drink, viewModel, suggestedIds, onDeleteConfirmed)
                          if (idx < drinks.size - 1) HorizontalDivider(
-                Modifier.padding(horizontal = 16.dp), color = ThemeShades.ListDivider)
+                Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
 
