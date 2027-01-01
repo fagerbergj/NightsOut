@@ -36,6 +36,13 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * LazyColumn key for tonight's drinks: the session position, not the drink id.
+ * Identical drinks resolve to one drink id, so keying by id would collide
+ * whenever the same drink is added twice.
+ */
+internal fun homeDrinkListKey(index: Int): Int = index
+
 @Suppress("LongMethod", "LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -222,9 +229,7 @@ fun HomeScreen(
                     }
                 }
             } else {
-                // key by position, not drink.id: identical drinks share one
-                // resolved id and LazyColumn requires unique keys
-                itemsIndexed(drinks, key = { index, _ -> index }) { index, drink ->
+                itemsIndexed(drinks, key = { index, _ -> homeDrinkListKey(index) }) { index, drink ->
                     DrinkListItem(
                         drink = drink,
                         onDelete = { viewModel.deleteDrinkAt(index) },

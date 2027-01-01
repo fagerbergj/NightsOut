@@ -82,20 +82,15 @@ class AddDrinkViewModel(
 
     // Edit flow: pre-fill the form from an existing tonight's drink. On submit,
     // replaceCurrentSessionDrink swaps that session row instead of appending.
-    private var editingDrinkId: UUID? = null
-    private var editingPosition: Int = -1
+    private val editState = EditStateHolder()
 
     fun beginEdit(drink: Drink, position: Int) {
-        editingDrinkId = drink.id
-        editingPosition = position
+        editState.begin(drink.id, position)
         setFormFields(drink.name, drink.abv, drink.amount, drink.measurement.ifEmpty { "oz" })
         setFavorited(drink.favorited)
     }
 
-    private fun clearEditState() {
-        editingDrinkId = null
-        editingPosition = -1
-    }
+    private fun clearEditState() = editState.clear()
 
     fun loadInitialData() {
         viewModelScope.launch {
@@ -289,9 +284,8 @@ class AddDrinkViewModel(
         )
         drink.favorited = repository.isFavoritedInDB(drink.name) || drink.favorited
 
-        val editId = editingDrinkId
-        if (editId != null) {
-            repository.replaceCurrentSessionDrink(drink, editingPosition)
+        if (editState.isEditing) {
+            repository.replaceCurrentSessionDrink(drink, editState.position)
             clearEditState()
         } else {
             repository.addDrinkToCurrentSession(drink, addToSession = canUnfavorite)
@@ -304,5 +298,30 @@ class AddDrinkViewModel(
 
         onDrinkAdded?.invoke()
         return true
+    }
+}
+
+/**
+ * Tracks whether the Add Drink form is editing an existing tonight's drink
+ * (and at which session position), so submit replaces instead of appending.
+ * Every exit that does not submit — Back, quick-pick selection — clears it,
+ * otherwise the next add would silently replace the edited drink.
+ */
+internal class EditStateHolder {
+    var drinkId: UUID? = null
+        private set
+    var position: Int = -1
+        private set
+
+    val isEditing: Boolean get() = drinkId != null
+
+    fun begin(drinkId: UUID, position: Int) {
+        this.drinkId = drinkId
+        this.position = position
+    }
+
+    fun clear() {
+        drinkId = null
+        position = -1
     }
 }
