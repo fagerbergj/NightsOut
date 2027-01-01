@@ -79,6 +79,10 @@ class ProfileViewModel(
                 }
             }
         }
+        loadFavorites()
+    }
+
+    private fun loadFavorites() {
         viewModelScope.launch {
             try {
                 _uiState.value = _uiState.value.copy(favorites = repository.pullFavoriteDrinks())
@@ -87,6 +91,10 @@ class ProfileViewModel(
             }
         }
     }
+
+    // Re-read favorites when the Profile route is shown again, so changes
+    // made in Add Drink (add / clear) are not hidden behind the init load.
+    fun refreshFavorites() = loadFavorites()
 
     private fun formatWeight(weight: Float): String =
         if (weight % 1.0f == 0.0f) weight.toInt().toString() else weight.toString()

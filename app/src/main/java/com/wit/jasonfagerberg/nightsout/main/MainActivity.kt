@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -186,6 +187,8 @@ class MainActivity : AppCompatActivity() {
         val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
         val showBac by settingsViewModel.showBacNotification.collectAsStateWithLifecycle()
 
+        LaunchedEffect(Unit) { profileViewModel.refreshFavorites() }
+
         // The form is always rendered; an unconfigured profile shows a setup
         // banner above it instead of a dead end.
         ProfileScreen(
@@ -221,7 +224,8 @@ class MainActivity : AppCompatActivity() {
     private fun SettingsRoute(navController: androidx.navigation.NavHostController) {
         val scope = lifecycleScope
         val showBac by settingsViewModel.showBacNotification.collectAsStateWithLifecycle()
-        val isDarkMode by settingsViewModel.showDarkMode.collectAsStateWithLifecycle()
+        val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
+        val isDarkMode = isDarkForMode(themeMode, isSystemInDarkTheme())
         val h24 by settingsViewModel.use24HourTime.collectAsStateWithLifecycle()
 
         // ponytail: onToggleBac/onToggle24h are non-suspend (Boolean) -> Unit; 
