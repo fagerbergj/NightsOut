@@ -5,11 +5,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -62,21 +57,22 @@ class MainActivity : AppCompatActivity() {
             val darkMode by settingsViewModel.showDarkMode.collectAsStateWithLifecycle(false)
             
             NightsOutTheme(darkMode = darkMode) {
-                MainContent()
+                MainContent(isDarkMode = darkMode)
             }
         }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
+    @Suppress("LongMethod")
     @Composable
-    private fun MainContent() {
+    private fun MainContent(isDarkMode: Boolean) {
         val navController = rememberNavController()
-        
+        val onToggleTheme: (Boolean) -> Unit = { settingsViewModel.toggleDarkTheme(it) }
+
         val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
         val showBottomBar = currentRoute in listOf("home", "log", "profile")
 
         Scaffold(
-            topBar = { TopAppBar(title = { Text("Nights Out") }) },
             bottomBar = {
                 if (showBottomBar) BottomNav(navController, currentRoute!!)
             },
@@ -87,16 +83,20 @@ class MainActivity : AppCompatActivity() {
                     composable("home") {
                         HomeScreen(
                             viewModel = homeViewModel,
+                            isDarkMode = isDarkMode,
+                            onToggleTheme = onToggleTheme,
                             onAddDrinkClicked = { navController.navigate("add_drink/false/false") },
                             onDrinksLoadFailed = {}
                         )
                     }
 
                     composable("log") {
-                        LogNavScreen(onBack = { navController.popBackStack() })
+                        LogNavScreen(isDarkMode = isDarkMode, onToggleTheme = onToggleTheme)
                     }
 
-                    composable("profile") { ProfileRoute(navController) }
+                    composable("profile") {
+                        ProfileRoute(navController, isDarkMode, onToggleTheme)
+                    }
 
                     composable(
                         route = "add_drink/{canUnfavorite}/{favorited}",
@@ -114,10 +114,14 @@ class MainActivity : AppCompatActivity() {
 
                         addDrinkViewModel.canUnfavorite = canUnfavorite
                         if (fAvorited) addDrinkViewModel.setFavorited(true)
-                        AddDrinkScreen(addDrinkViewModel)
+                        AddDrinkScreen(
+                            viewModel = addDrinkViewModel,
+                            isDarkMode = isDarkMode,
+                            onToggleTheme = onToggleTheme
+                        )
                     }
 
-                    composable("settings") { SettingsRoute() }
+                    composable("settings") { SettingsRoute(navController) }
 
                     composable("manage_db") {
                         ManageDBScreen(
@@ -156,6 +160,9 @@ class MainActivity : AppCompatActivity() {
                         )
                     },
                     label = { Text(item.label) },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
                     selected = selected,
                     onClick = {
                         navController.navigate(item.route) {
@@ -170,7 +177,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     @Composable
-    private fun ProfileRoute(navController: androidx.navigation.NavHostController) {
+    private fun ProfileRoute(
+        navController: androidx.navigation.NavHostController,
+        isDarkMode: Boolean,
+        onToggleTheme: (Boolean) -> Unit
+    ) {
         val profileInit by settingsRepo.profileInit.collectAsStateWithLifecycle(false)
 
         if (profileInit) {
@@ -182,7 +193,11 @@ class MainActivity : AppCompatActivity() {
                 onRemoveFavorite = {},
                 clearFavorites = {}
             )) {
-                ProfileScreen(viewModel = profileViewModel)
+                ProfileScreen(
+                    viewModel = profileViewModel,
+                    isDarkMode = isDarkMode,
+                    onToggleTheme = onToggleTheme
+                )
             }
         } else {
             Column(
@@ -196,7 +211,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     @Composable
-    private fun SettingsRoute() {
+    private fun SettingsRoute(navController: androidx.navigation.NavHostController) {
         val scope = lifecycleScope
         val showBac by settingsViewModel.showBacNotification.collectAsStateWithLifecycle()
         val isDarkMode by settingsViewModel.showDarkMode.collectAsStateWithLifecycle()
@@ -207,6 +222,7 @@ class MainActivity : AppCompatActivity() {
             showBac = showBac,
             isDarkMode = isDarkMode,
             use24h = h24,
+            onBack = { navController.popBackStack() },
             onToggleBac = { enabled ->
                 scope.launch {
                     settingsRepo.setShowBacNotification(enabled)
@@ -238,14 +254,3 @@ class MainActivity : AppCompatActivity() {
     private var mApp: NightsOutApplication? = null
 }
 
-private sealed class BottomNavItem(
-    val route: String, 
-    val label: String,
-    val selectedIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    val unselectedIcon: androidx.compose.ui.graphics.vector.ImageVector
-) {
-    data object Home : BottomNavItem("home", "Home", Icons.Filled.Home, Icons.Outlined.Home)
-    // Log reuses Person icon — matches legacy nav bar where both were Person icons on this app
-    data object Log : BottomNavItem("log", "Log", Icons.Filled.Person, Icons.Outlined.Person)
-    data object Profile : BottomNavItem("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person)
-}

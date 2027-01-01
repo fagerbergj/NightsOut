@@ -8,18 +8,17 @@ import android.graphics.BlendModeColorFilter
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.os.Build
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.view.Gravity
-import android.view.MenuItem
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.constants.Constants
-import com.wit.jasonfagerberg.nightsout.settings.SettingsActivity
 import com.wit.jasonfagerberg.nightsout.settings.SettingsShim
 import java.util.*
 
@@ -39,6 +38,7 @@ abstract class NightsOutActivity : AppCompatActivity() {
         activeTheme = SettingsShim(this).getInt(Constants.PREFERENCE.ACTIVE_THEME, activeTheme)
         setTheme(activeTheme)
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         mApp = this.applicationContext as NightsOutApplication
     }
 
@@ -92,14 +92,6 @@ abstract class NightsOutActivity : AppCompatActivity() {
         newIntent?.putExtra(Constants.BACK_STACK, mBackStack.toIntArray())
         newIntent?.putExtra(Constants.FRAGMENT_ID, fragmentId)
         super.startActivity(newIntent)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.btn_toolbar_settings) {
-            val intent = Intent(this, SettingsActivity::class.java)
-            startActivity(intent)
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     fun setButtonColor(target: MaterialButton, color : Int) {

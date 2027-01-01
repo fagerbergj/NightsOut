@@ -3,15 +3,11 @@ package com.wit.jasonfagerberg.nightsout.log.ui
 import android.database.SQLException
 import android.util.Log
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,6 +23,7 @@ import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.database.NightsOutRepository
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.models.LogHeader
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
@@ -57,7 +54,10 @@ private suspend fun loadLogHeaders(): List<LogHeader>? =
 /** NavHost entry-point for the Log screen. Populates calendar headers and log items from repo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LogNavScreen(onBack: () -> Unit = {}) {
+fun LogNavScreen(
+    isDarkMode: Boolean = false,
+    onToggleTheme: ((Boolean) -> Unit)? = null
+) {
     var headers by remember { mutableStateOf<List<LogHeader>>(emptyList()) }
     var headerLoadError by remember { mutableStateOf(false) }
 
@@ -93,31 +93,32 @@ fun LogNavScreen(onBack: () -> Unit = {}) {
         isLoading = false
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                val h = headers.find { it.date == selectedDate } ?: LogHeader(selectedDate)
-                Text("${h.monthName} ${h.day}, ${h.year}")
-            },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                }
-            }
-        )
+    val selectedHeader = headers.find { it.date == selectedDate } ?: LogHeader(selectedDate)
+    Scaffold(
+        topBar = {
+            NightsOutTopAppBar(
+                title = stringResource(R.string.drink_log),
+                subtitle = "${selectedHeader.monthName} ${selectedHeader.day}, ${selectedHeader.year}",
+                isDarkMode = isDarkMode,
+                onToggleTheme = onToggleTheme
+            )
+        }
+    ) { paddingValues ->
         if (headerLoadError) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = stringResource(R.string.log_load_failed))
             }
         } else {
-            LogCalendarScreen(
-                logList = logItems.toList(),
-                selectedDate = selectedDate,
-                onMoveDayRequested = { newDate -> selectedDate = newDate }
-            )
+            Box(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+                LogCalendarScreen(
+                    logList = logItems.toList(),
+                    selectedDate = selectedDate,
+                    onMoveDayRequested = { newDate -> selectedDate = newDate }
+                )
+            }
         }
     }
 }

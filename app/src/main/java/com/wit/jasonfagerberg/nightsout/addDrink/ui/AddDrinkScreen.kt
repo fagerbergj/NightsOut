@@ -1,7 +1,6 @@
 package com.wit.jasonfagerberg.nightsout.addDrink.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,12 +13,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +32,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -50,14 +48,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wit.jasonfagerberg.nightsout.R
-import com.wit.jasonfagerberg.nightsout.ui.theme.StatusColors
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 
-private val PrimaryColor = Color(0xFF2196F3)
-private val BlueGrayColor = Color(0xFFB0BEC5)
-
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
- fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel) {
+fun AddDrinkScreen(
+    viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel,
+    isDarkMode: Boolean = false,
+    onToggleTheme: ((Boolean) -> Unit)? = null
+) {
     val uiState by viewModel.uiState.collectAsState()
     val ingredientsList by viewModel.complexIngredients.collectAsState()
     var complexChecked by remember { mutableStateOf(uiState.complexMode) }
@@ -65,13 +66,15 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.add_drink)) },
+            NightsOutTopAppBar(
+                title = stringResource(R.string.add_drink),
                 navigationIcon = {
-                    TextButton(onClick = viewModel::navigateBack) { 
-                        Text("\u2190", fontSize = 24.sp) 
+                    IconButton(onClick = viewModel::navigateBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
-                }
+                },
+                isDarkMode = isDarkMode,
+                onToggleTheme = onToggleTheme
             )
         },
         bottomBar = {
@@ -81,7 +84,7 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
                     Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         Text(stringResource(R.string.favorites_quick_fill), fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     }
-                    Box(modifier = Modifier.fillMaxWidth().background(BlueGrayColor.copy(alpha = 0.3f))) {
+                    Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(8.dp)) {
                             itemsIndexed(uiState.favorites) { _, drink ->
                                 FavoriteDrinkCard(drink) { selected -> viewModel.onDrinkSelected(selected) }
@@ -95,7 +98,7 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
                     Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                         Text(stringResource(R.string.recents_quick_fill), fontSize = 16.sp, fontWeight = FontWeight.Medium)
                     }
-                    Box(modifier = Modifier.fillMaxWidth().background(BlueGrayColor.copy(alpha = 0.3f))) {
+                    Box(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(8.dp)) {
                             itemsIndexed(uiState.recents) { _, drink ->
                                 RecentDrinkCard(drink) { selected -> viewModel.onDrinkSelected(selected) }
@@ -122,14 +125,20 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
                             Text(
                                 if (uiState.favorited) "\uD83D\uDC96" else "\u2661",
                                 fontSize = 28.sp,
-                                color = if (uiState.favorited) StatusColors.LightRedColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                color = if (uiState.favorited) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }
                     }
                     Button(
                         onClick = { viewModel.submitDrinkAsync() },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (uiState.favorited) StatusColors.LightRedColor else StatusColors.GreenColor)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (uiState.favorited) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.primary,
+                            contentColor = if (uiState.favorited) MaterialTheme.colorScheme.onError
+                                else MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
                         Text(if (uiState.favorited) stringResource(R.string.add_and_favorite) else stringResource(R.string.add), fontSize = 18.sp)
                     }
@@ -293,20 +302,14 @@ private fun MeasurementOptions(measurements: List<String>, onSelect: (String) ->
 
 @Composable
 private fun FavoriteDrinkCard(drink: com.wit.jasonfagerberg.nightsout.models.Drink, onClick: (com.wit.jasonfagerberg.nightsout.models.Drink) -> Unit) {
-    Card(
-        modifier = Modifier.padding(4.dp).clickable { onClick(drink) },
-        colors = CardDefaults.cardColors(containerColor = PrimaryColor.copy(alpha = 0.1f))
-    ) {
+    NightsOutCard(modifier = Modifier.padding(4.dp), onClick = { onClick(drink) }) {
         Text(drink.name, fontWeight = FontWeight.Medium, modifier = Modifier.padding(8.dp))
     }
 }
 
 @Composable
 private fun RecentDrinkCard(drink: com.wit.jasonfagerberg.nightsout.models.Drink, onClick: (com.wit.jasonfagerberg.nightsout.models.Drink) -> Unit) {
-    Card(
-        modifier = Modifier.padding(4.dp).clickable { onClick(drink) },
-        colors = CardDefaults.cardColors(containerColor = BlueGrayColor.copy(alpha = 0.3f))
-    ) {
+    NightsOutCard(modifier = Modifier.padding(4.dp), onClick = { onClick(drink) }) {
         Text(drink.name, fontWeight = FontWeight.Medium, modifier = Modifier.padding(8.dp))
     }
 }
@@ -332,9 +335,9 @@ private fun AlcoholSourceCard(
         )
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clickable { showConfirm = true },
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+    NightsOutCard(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        onClick = { showConfirm = true }
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(16.dp),

@@ -15,12 +15,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
@@ -37,7 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.utils.Converter
 import com.wit.jasonfagerberg.nightsout.constants.Constants
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 
+@Suppress("LongParameterList", "LongMethod")
 @Composable
 fun SettingsScreen(
     showBac: Boolean,
@@ -45,14 +49,35 @@ fun SettingsScreen(
     use24h: Boolean,
     onToggleBac: (Boolean) -> Unit,
     onToggleDarkMode: (Boolean) -> Unit,
-    onToggle24h: (Boolean) -> Unit
+    onToggle24h: (Boolean) -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     var showBacInfoDialog by remember { mutableStateOf(false) }
     var showTimeInfoDialog by remember { mutableStateOf(false) }
 
+    Scaffold(
+        topBar = {
+            NightsOutTopAppBar(
+                title = stringResource(R.string.settings),
+                navigationIcon = if (onBack != null) {
+                    {
+                        IconButton(onClick = onBack) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back)
+                            )
+                        }
+                    }
+                } else {
+                    null
+                }
+            )
+        }
+    ) { paddingValues ->
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(paddingValues)
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
     ) {
@@ -105,6 +130,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
     }
 
     if (showBacInfoDialog) BacNotificationDialog(onDismiss = { showBacInfoDialog = false })

@@ -1,7 +1,5 @@
 package com.wit.jasonfagerberg.nightsout.log.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,16 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.wit.jasonfagerberg.nightsout.models.LogHeader
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
 import androidx.compose.ui.res.stringResource
 import com.wit.jasonfagerberg.nightsout.R
 
@@ -36,13 +33,11 @@ fun LogCalendarScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Calendar row (replaces MaterialCalendarView)
-        Card(
+        NightsOutCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clickable {
-                    onMoveDayRequested(selectedDate)
-                }
+                .padding(horizontal = 16.dp),
+            onClick = { onMoveDayRequested(selectedDate) }
         ) {
             Row(
                 horizontalArrangement = Arrangement.Center,

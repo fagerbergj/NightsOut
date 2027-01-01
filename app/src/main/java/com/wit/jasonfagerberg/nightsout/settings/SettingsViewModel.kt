@@ -22,7 +22,7 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val showDarkMode: StateFlow<Boolean> = repository.activeTheme
-        .map { it == R.style.DarkAppTheme }
+        .map { activeThemeIsDark(it) }
         .onStart { emit(false) }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 

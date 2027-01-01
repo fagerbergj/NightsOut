@@ -24,14 +24,22 @@ import com.wit.jasonfagerberg.nightsout.home.BacState
 import com.wit.jasonfagerberg.nightsout.home.TimeSettings
 import com.wit.jasonfagerberg.nightsout.home.HomeViewModel
 import com.wit.jasonfagerberg.nightsout.models.Drink
-import com.wit.jasonfagerberg.nightsout.ui.theme.BacStateColors
-import com.wit.jasonfagerberg.nightsout.ui.theme.ThemeShades
+import com.wit.jasonfagerberg.nightsout.ui.theme.LocalNightsOutColors
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
+import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
+import com.wit.jasonfagerberg.nightsout.ui.theme.semanticColor
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
+@Suppress("LongMethod")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    isDarkMode: Boolean = false,
+    onToggleTheme: ((Boolean) -> Unit)? = null,
     onAddDrinkClicked: () -> Unit,
     onDrinksLoadFailed: () -> Unit = {}
 ) {
@@ -82,9 +90,23 @@ fun HomeScreen(
         )
     }
 
+    val today = remember {
+        SimpleDateFormat("EEEE, MMMM d", Locale.US).format(Date())
+    }
+    Scaffold(
+        topBar = {
+            NightsOutTopAppBar(
+                title = stringResource(R.string.tonight),
+                subtitle = today,
+                isDarkMode = isDarkMode,
+                onToggleTheme = onToggleTheme
+            )
+        }
+    ) { paddingValues ->
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .padding(paddingValues)
             .padding(top = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -165,6 +187,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
     }
+    }
 }
 
 @Composable
@@ -185,16 +208,20 @@ fun DrinkListItem(
         state = dismissState,
         backgroundContent = {
             Box(
-                modifier = Modifier.fillMaxSize().background(ThemeShades.DeleteSwipe),
+                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "Delete", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = "Delete",
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.bodyLarge
+                )
             }
         },
         enableDismissFromStartToEnd = true,
         enableDismissFromEndToStart = false
     ) {
-        Card(
+        NightsOutCard(
             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
         ) {
             Row(
@@ -313,13 +340,7 @@ fun BacReadout(
         BacState.Sober -> "Sober"
     }
 
-    val bacColor = when (bacState) {
-        BacState.Dead, BacState.InDanger -> BacStateColors.Dead
-        BacState.ShitFaced -> BacStateColors.ShitFaced
-        BacState.Drunk -> BacStateColors.Drunk
-        BacState.Tipsy -> BacStateColors.Tipsy
-        BacState.Sober -> BacStateColors.Sober
-    }
+    val bacColor = bacState.semanticColor(LocalNightsOutColors.current)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,

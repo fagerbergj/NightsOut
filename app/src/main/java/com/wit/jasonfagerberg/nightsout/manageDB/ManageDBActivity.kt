@@ -2,29 +2,33 @@ package com.wit.jasonfagerberg.nightsout.manageDB
 
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.main.NightsOutActivity
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBScreen
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBViewModel
 import com.wit.jasonfagerberg.nightsout.models.Drink
-import com.wit.jasonfagerberg.nightsout.constants.Constants
+import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
+import com.wit.jasonfagerberg.nightsout.settings.activeThemeIsDark
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class ManageDBActivity : NightsOutActivity() {
 
     private val viewModel: ManageDBViewModel by viewModel()
+    private val settingsRepo: SettingsRepository by inject()
 
-    @Suppress("DEPRECATION") // ponytail: theme_mode is String key; SettingsRepository.activeTheme returns Int style — phase 3+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val themeMode = runCatching { com.wit.jasonfagerberg.nightsout.settings.SettingsShim(this).getString(Constants.PREFERENCE.ACTIVE_THEME_MODE, "light") }.getOrDefault("light")
         setContentView(ComposeView(this).apply {
             setContent {
-                NightsOutTheme(darkMode = themeMode == "dark") {
+                val activeTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
+                NightsOutTheme(darkMode = activeThemeIsDark(activeTheme)) {
                     ManageDBScreen(viewModel, ::onBack, ::onDeleteConfirmed)
                 }
             }
@@ -50,13 +54,5 @@ class ManageDBActivity : NightsOutActivity() {
                 show()
             }
         }
-    }
-
-    override fun onStart() {
-        supportActionBar?.title = "Manage Database"
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.setDisplayShowHomeEnabled(true)
-        supportActionBar?.setHomeAsUpIndicator(R.drawable.arrow_back_white_24dp)
-        super.onStart()
     }
 }
