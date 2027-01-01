@@ -45,6 +45,7 @@ class UuidMigration(startVersion: Int) : Migration(startVersion, Constants.DB_VE
         connection.prepare("SELECT id FROM drinks").use { stmt ->
             while (stmt.step()) {
                 val id = stmt.getText(0)
+                // Legacy pre-UUID ids were stored as ints; non-int malformed rows are skipped.
                 val oldId = if (isUuid(id)) null else id.toIntOrNull()
                 if (oldId != null) map[oldId] = UUID.randomUUID().toString()
             }
@@ -227,7 +228,7 @@ class UuidMigration(startVersion: Int) : Migration(startVersion, Constants.DB_VE
     }
 
     companion object {
-        val ALL: Array<Migration>
-            get() = (1 until Constants.DB_VERSION).map { UuidMigration(it) }.toTypedArray()
+        val ALL: List<Migration>
+            get() = (1 until Constants.DB_VERSION).map { UuidMigration(it) }
     }
 }

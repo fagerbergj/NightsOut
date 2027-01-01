@@ -49,25 +49,6 @@ import com.wit.jasonfagerberg.nightsout.ui.theme.ThemeShades
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-data class ProfileActions(
-    val context: android.content.Context,
-    val favoritesList: MutableList<Drink>,
-    val drinksList: MutableList<Drink>,
-    val onAddFavorite: () -> Unit,
-    val onRemoveFavorite: suspend (Drink) -> Unit,
-    val clearFavorites: suspend () -> Unit,
-)
-
-
-val LocalProfileActions = androidx.compose.runtime.compositionLocalOf { ProfileActions(
-    context = android.content.ContextWrapper(null as android.content.Context?),
-    favoritesList = java.util.ArrayList(),
-    drinksList = java.util.ArrayList(),
-    onAddFavorite = {},
-    onRemoveFavorite = {},
-    clearFavorites = {}
-)}
-
 fun android.content.Context.showToast(message: String, isLong: Boolean = false) {
     val duration = if (isLong) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT
     val toast = android.widget.Toast.makeText(this, message, duration)
@@ -125,7 +106,9 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                       style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                     )
                 } else {
-                    FavoritesRow(favoritesSnapshot) { drink -> _showRemoveDialog(ctx, acts, scope, drink, onFavoritesChanged) }
+                    FavoritesRow(favoritesSnapshot) { drink ->
+                        showRemoveDialog(ctx, acts, scope, drink, onFavoritesChanged)
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -204,7 +187,7 @@ private fun FavoritesRow(favorites: List<Drink>, onClick: (Drink) -> Unit) {
     }
 }
 
-private fun _showRemoveDialog(
+private fun showRemoveDialog(
     ctx: android.content.Context,
     acts: ProfileActions,
     scope: CoroutineScope,
@@ -223,7 +206,12 @@ private fun _showRemoveDialog(
 }
 
 
-private fun _showClearDialog(ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, onChanged: () -> Unit) {
+private fun showClearDialog(
+    ctx: android.content.Context,
+    acts: ProfileActions,
+    scope: CoroutineScope,
+    onChanged: () -> Unit
+) {
     val dialog = LightSimpleDialog(ctx)
     val posAction: () -> Unit = {
         acts.favoritesList.clear()
@@ -246,7 +234,7 @@ private fun _OverflowMenuButton(ctx: android.content.Context, acts: ProfileActio
         if (expanded.value) {
             DropdownMenu(expanded = true, onDismissRequest = { expanded.value = false }) {
                 DropdownMenuItem(text = { Text(ctx.getString(R.string.clear_favorites_list)) }, onClick = {
-                    expanded.value = false; _showClearDialog(ctx, acts, scope, onChanged)
+                    expanded.value = false; showClearDialog(ctx, acts, scope, onChanged)
                 })
             }
         }

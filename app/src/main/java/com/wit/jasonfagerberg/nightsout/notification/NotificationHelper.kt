@@ -13,9 +13,9 @@ import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.constants.Constants
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
 
-class NotificationHelper (private val mContext: Context, private val CHANNEL_ID: String){
+class NotificationHelper(private val mContext: Context, private val channelId: String) {
 
-    val id = CHANNEL_ID.hashCode()
+    val id = channelId.hashCode()
     private val builder : NotificationCompat.Builder
 
     init {
@@ -28,7 +28,7 @@ class NotificationHelper (private val mContext: Context, private val CHANNEL_ID:
             val name = "BAC"
             val descriptionText = "Tell the user their current BAC"
             val importance = NotificationManager.IMPORTANCE_LOW
-            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
+            val channel = NotificationChannel(channelId, name, importance).apply {
                 description = descriptionText
             }
             // Register the channel with the system
@@ -50,7 +50,7 @@ class NotificationHelper (private val mContext: Context, private val CHANNEL_ID:
         val deletePendingIntent = PendingIntent.getService(mContext, id, deleteIntent,
                 PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-        return NotificationCompat.Builder(mContext, CHANNEL_ID)
+        return NotificationCompat.Builder(mContext, channelId)
                 .setSmallIcon(R.drawable.ic_stat_name)
                 // Set the intent that will fire when the user taps the notification
                 .setContentIntent(pendingIntent)

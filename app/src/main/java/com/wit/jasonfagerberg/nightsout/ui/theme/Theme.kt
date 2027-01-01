@@ -34,8 +34,8 @@ fun NightsOutTheme(
 
     androidx.compose.material3.MaterialTheme(
         colorScheme = colorScheme,
-        typography  = ComposeTypography(),
-        shapes      = ComposeShapes(),
+        typography  = composeTypography(),
+        shapes      = composeShapes(),
         content     = content
     )
 }
@@ -89,7 +89,7 @@ object ThemeShades {
     val ListDivider = Color.LightGray.copy(alpha = 0.5f)
 }
 
-fun ComposeTypography() = androidx.compose.material3.Typography(
+fun composeTypography() = androidx.compose.material3.Typography(
     displayLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontSize   = 32.sp,
@@ -102,7 +102,7 @@ fun ComposeTypography() = androidx.compose.material3.Typography(
     )
 )
 
-fun ComposeShapes() = androidx.compose.material3.Shapes(
+fun composeShapes() = androidx.compose.material3.Shapes(
     small  = RoundedCornerShape(4.dp),
     medium = RoundedCornerShape(8.dp),
     large  = RoundedCornerShape(16.dp)
