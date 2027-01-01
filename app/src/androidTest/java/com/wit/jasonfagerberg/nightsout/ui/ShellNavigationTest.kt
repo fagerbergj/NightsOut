@@ -81,6 +81,10 @@ class ShellNavigationTest {
         }
         if (!profileInit) {
             composeRule.onNodeWithText("Set up your profile", useUnmergedTree = true).assertIsDisplayed()
+        } else {
+            // Once a profile is saved the banner must be gone, not just hidden
+            // behind the (always rendered) form.
+            composeRule.onNodeWithText("Set up your profile", useUnmergedTree = true).assertDoesNotExist()
         }
     }
 
