@@ -13,7 +13,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Shell regression guard for #130: one top bar per destination, distinct nav icons. */
+/**
+ * Shell regression guard for #130: one top bar per destination, distinct nav icons.
+ *
+ * TopAppBar and NavigationBarItem merge their descendants into a single
+ * semantics node, so title/icon assertions query the unmerged tree (where the
+ * Text and Icon nodes always exist), and only the NavigationBarItem click
+ * uses the merged node, which carries the OnClick action.
+ */
 @RunWith(AndroidJUnit4::class)
 class ShellNavigationTest {
 
@@ -22,26 +29,40 @@ class ShellNavigationTest {
 
     @Test
     fun homeShowsSingleTonightTopBarAndNoLegacyHeader() {
-        composeRule.onAllNodesWithText("Tonight").assertCountEquals(1)
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Tonight", useUnmergedTree = true)
+                .fetchSemanticsNodes().size == 1
+        }
+        composeRule.onAllNodesWithText("Tonight", useUnmergedTree = true).assertCountEquals(1)
         composeRule.onNodeWithText("Nights Out").assertDoesNotExist()
     }
 
     @Test
     fun bottomNavShowsDistinctIconsForHomeLogAndProfile() {
-        composeRule.onNodeWithContentDescription("Home").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Log").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Profile").assertIsDisplayed()
-        composeRule.onNodeWithText("Home").assertIsDisplayed()
-        composeRule.onNodeWithText("Log").assertIsDisplayed()
-        composeRule.onNodeWithText("Profile").assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Home", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithContentDescription("Home", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Log", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Profile", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Home", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Log", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Profile", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
     fun tappingLogShowsDrinkLogTopBar() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Log", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        // The merged NavigationBarItem node carries the click action.
         composeRule.onNodeWithText("Log").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithText("Drink Log").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Drink Log", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Drink Log").assertIsDisplayed()
+        composeRule.onNodeWithText("Drink Log", useUnmergedTree = true).assertIsDisplayed()
     }
 }
