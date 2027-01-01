@@ -72,8 +72,7 @@ class SettingsActivity : NightsOutActivity() {
                                 }
                                 startService(intent)
                             }
-                        },
-                        onProfileInitCheck = { false }
+                        }
                     )
                 }
             }

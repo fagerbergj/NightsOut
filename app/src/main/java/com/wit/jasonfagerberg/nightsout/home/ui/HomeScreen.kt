@@ -263,23 +263,37 @@ fun TimePickerDialogWrapper(
     onTimeSet: (Int, Int) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val activity = findActivity(context)
-    if (activity != null) {
-        val converter = com.wit.jasonfagerberg.nightsout.utils.Converter()
-        val themeRes = converter.appThemeToDialogTheme[
-            R.style.AppTheme
-        ]
-        TimePickerDialog(
-            android.view.ContextThemeWrapper(context, themeRes),
-            TimePickerDialog.OnTimeSetListener { _, hour, minute -> onTimeSet(hour, minute) },
-            initialHour, initialMinute, use24HourTime
-        ).apply {
-            setButton(TimePickerDialog.BUTTON_NEUTRAL, "Now") { _, _ ->
-                val now = Calendar.getInstance()
-                onTimeSet(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
-                dismiss()
+    val currentOnTimeSet by rememberUpdatedState(onTimeSet)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    DisposableEffect(context, initialHour, initialMinute, use24HourTime) {
+        val activity = findActivity(context)
+        if (activity == null) {
+            currentOnDismiss()
+            onDispose {}
+        } else {
+            val converter = com.wit.jasonfagerberg.nightsout.utils.Converter()
+            val themeRes = converter.appThemeToDialogTheme[
+                R.style.AppTheme
+            ]
+            val dialog = TimePickerDialog(
+                android.view.ContextThemeWrapper(context, themeRes),
+                TimePickerDialog.OnTimeSetListener { _, hour, minute ->
+                    currentOnTimeSet(hour, minute)
+                },
+                initialHour, initialMinute, use24HourTime
+            ).apply {
+                setButton(TimePickerDialog.BUTTON_NEUTRAL, "Now") { _, _ ->
+                    val now = Calendar.getInstance()
+                    currentOnTimeSet(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
+                    dismiss()
+                }
+                setOnDismissListener { currentOnDismiss() }
+                show()
             }
-            show()
+            onDispose {
+                dialog.setOnDismissListener(null)
+                dialog.dismiss()
+            }
         }
     }
 }

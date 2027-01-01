@@ -79,7 +79,6 @@ class MainActivity : AppCompatActivity() {
             topBar = { TopAppBar(title = { Text("Nights Out") }) },
             bottomBar = {
                 if (showBottomBar) BottomNav(navController, currentRoute!!)
-                else {}
             },
             modifier = Modifier.fillMaxSize()
         ) { paddingValues ->
@@ -227,8 +226,7 @@ class MainActivity : AppCompatActivity() {
             onToggleDarkMode = { toggledOn -> settingsViewModel.toggleDarkTheme(toggledOn) },
             onToggle24h = { use24 -> 
                 scope.launch { settingsRepo.setUse24HourTime(use24) }
-            },
-            onProfileInitCheck = { true }
+            }
         )
     }
 
