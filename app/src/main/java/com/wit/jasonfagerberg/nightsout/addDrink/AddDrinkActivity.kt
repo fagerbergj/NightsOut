@@ -14,6 +14,7 @@ import com.wit.jasonfagerberg.nightsout.addDrink.ui.AddDrinkScreen
 import com.wit.jasonfagerberg.nightsout.constants.Constants
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
+import com.wit.jasonfagerberg.nightsout.settings.activeThemeIsDark
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -55,7 +56,7 @@ class AddDrinkActivity : ComponentActivity() {
 
         setContent {
             val activeTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
-            val darkMode = activeTheme == R.style.DarkAppTheme
+            val darkMode = activeThemeIsDark(activeTheme)
             NightsOutTheme(darkMode = darkMode) {
                 AddDrinkScreen(
                     viewModel = viewModel,

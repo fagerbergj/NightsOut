@@ -5,13 +5,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.DateRange
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -261,13 +254,3 @@ class MainActivity : AppCompatActivity() {
     private var mApp: NightsOutApplication? = null
 }
 
-private sealed class BottomNavItem(
-    val route: String, 
-    val label: String,
-    val selectedIcon: androidx.compose.ui.graphics.vector.ImageVector,
-    val unselectedIcon: androidx.compose.ui.graphics.vector.ImageVector
-) {
-    data object Home : BottomNavItem("home", "Home", Icons.Filled.Home, Icons.Outlined.Home)
-    data object Log : BottomNavItem("log", "Log", Icons.Filled.DateRange, Icons.Outlined.DateRange)
-    data object Profile : BottomNavItem("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person)
-}

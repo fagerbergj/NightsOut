@@ -12,6 +12,7 @@ import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBScreen
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBViewModel
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
+import com.wit.jasonfagerberg.nightsout.settings.activeThemeIsDark
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -27,7 +28,7 @@ class ManageDBActivity : NightsOutActivity() {
         setContentView(ComposeView(this).apply {
             setContent {
                 val activeTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
-                NightsOutTheme(darkMode = activeTheme == R.style.DarkAppTheme) {
+                NightsOutTheme(darkMode = activeThemeIsDark(activeTheme)) {
                     ManageDBScreen(viewModel, ::onBack, ::onDeleteConfirmed)
                 }
             }

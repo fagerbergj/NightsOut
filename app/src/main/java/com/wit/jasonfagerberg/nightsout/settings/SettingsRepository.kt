@@ -20,6 +20,9 @@ internal val Context.settingsDataStore: DataStore<Preferences> by preferencesDat
     }
 )
 
+/** Single source of truth for whether a stored `activeTheme` style resource means dark mode. */
+fun activeThemeIsDark(themeRes: Int): Boolean = themeRes == R.style.DarkAppTheme
+
 // The real settings API: Flow reads and suspend writes per key. #54 (ViewModels) consumes
 // this directly; until then call sites go through the blocking SettingsShim bridge.
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {
