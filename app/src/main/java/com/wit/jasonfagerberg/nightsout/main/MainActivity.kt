@@ -6,12 +6,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
@@ -27,13 +25,12 @@ import com.wit.jasonfagerberg.nightsout.home.ui.HomeScreen
 import com.wit.jasonfagerberg.nightsout.log.ui.LogNavScreen
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBScreen
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBViewModel
-import com.wit.jasonfagerberg.nightsout.profile.LocalProfileActions
-import com.wit.jasonfagerberg.nightsout.profile.ProfileActions
 import com.wit.jasonfagerberg.nightsout.profile.ProfileScreen
 import com.wit.jasonfagerberg.nightsout.profile.ProfileViewModel
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
 import com.wit.jasonfagerberg.nightsout.settings.SettingsScreen
 import com.wit.jasonfagerberg.nightsout.settings.SettingsViewModel
+import com.wit.jasonfagerberg.nightsout.settings.isDarkForMode
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -54,8 +51,9 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val darkMode by settingsViewModel.showDarkMode.collectAsStateWithLifecycle(false)
-            
+            val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
+            val darkMode = isDarkForMode(themeMode, isSystemInDarkTheme())
+
             NightsOutTheme(darkMode = darkMode) {
                 MainContent(isDarkMode = darkMode)
             }
@@ -86,6 +84,9 @@ class MainActivity : AppCompatActivity() {
                             isDarkMode = isDarkMode,
                             onToggleTheme = onToggleTheme,
                             onAddDrinkClicked = { navController.navigate("add_drink/false/false") },
+                            onNavigateToProfile = {
+                                navController.navigate("profile") { launchSingleTop = true }
+                            },
                             onDrinksLoadFailed = {}
                         )
                     }
@@ -182,30 +183,36 @@ class MainActivity : AppCompatActivity() {
         isDarkMode: Boolean,
         onToggleTheme: (Boolean) -> Unit
     ) {
-        val profileInit by settingsRepo.profileInit.collectAsStateWithLifecycle(false)
+        val themeMode by settingsViewModel.themeMode.collectAsStateWithLifecycle()
+        val showBac by settingsViewModel.showBacNotification.collectAsStateWithLifecycle()
 
-        if (profileInit) {
-            CompositionLocalProvider(LocalProfileActions provides ProfileActions(
-                context = LocalContext.current,
-                favoritesList = java.util.ArrayList(),
-                drinksList = java.util.ArrayList(),
-                onAddFavorite = { navController.navigate("add_drink/false/true") },
-                onRemoveFavorite = {},
-                clearFavorites = {}
-            )) {
-                ProfileScreen(
-                    viewModel = profileViewModel,
-                    isDarkMode = isDarkMode,
-                    onToggleTheme = onToggleTheme
-                )
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text("Setup your profile to get started", style = MaterialTheme.typography.titleMedium)
+        // The form is always rendered; an unconfigured profile shows a setup
+        // banner above it instead of a dead end.
+        ProfileScreen(
+            viewModel = profileViewModel,
+            isDarkMode = isDarkMode,
+            onToggleTheme = onToggleTheme,
+            themeMode = themeMode,
+            onAppearanceChange = settingsViewModel::setThemeMode,
+            showBacNotification = showBac,
+            onToggleBacNotification = { enabled -> setBacNotification(enabled) },
+            onManageFavoritesRecents = { navController.navigate("add_drink/false/false") }
+        )
+    }
+
+    private fun setBacNotification(enabled: Boolean) {
+        lifecycleScope.launch {
+            settingsRepo.setShowBacNotification(enabled)
+            if (enabled) {
+                val intent = android.content.Intent(
+                    this@MainActivity, com.wit.jasonfagerberg.nightsout.notification.BacNotificationService::class.java).apply {
+                        action = com.wit.jasonfagerberg.nightsout.constants.Constants.ACTION.START_SERVICE }
+                startService(intent)
+            } else {
+                val intent = android.content.Intent(
+                    application, com.wit.jasonfagerberg.nightsout.notification.BacNotificationService::class.java).apply {
+                        action = com.wit.jasonfagerberg.nightsout.constants.Constants.ACTION.UPDATE_NOTIFICATION }
+                startService(intent)
             }
         }
     }
@@ -223,22 +230,7 @@ class MainActivity : AppCompatActivity() {
             isDarkMode = isDarkMode,
             use24h = h24,
             onBack = { navController.popBackStack() },
-            onToggleBac = { enabled ->
-                scope.launch {
-                    settingsRepo.setShowBacNotification(enabled)
-                    if (enabled) {
-                        val intent = android.content.Intent(
-                            this@MainActivity, com.wit.jasonfagerberg.nightsout.notification.BacNotificationService::class.java).apply {
-                                action = com.wit.jasonfagerberg.nightsout.constants.Constants.ACTION.START_SERVICE }
-                        startService(intent)
-                    } else if (!enabled) {
-                        val intent = android.content.Intent(
-                            application, com.wit.jasonfagerberg.nightsout.notification.BacNotificationService::class.java).apply {
-                                action = com.wit.jasonfagerberg.nightsout.constants.Constants.ACTION.UPDATE_NOTIFICATION }
-                        startService(intent)
-                    }
-                }
-            },
+            onToggleBac = { enabled -> setBacNotification(enabled) },
             onToggleDarkMode = { toggledOn -> settingsViewModel.toggleDarkTheme(toggledOn) },
             onToggle24h = { use24 -> 
                 scope.launch { settingsRepo.setUse24HourTime(use24) }

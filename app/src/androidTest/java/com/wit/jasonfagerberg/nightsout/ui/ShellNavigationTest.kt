@@ -52,6 +52,25 @@ class ShellNavigationTest {
     }
 
     @Test
+    fun tappingProfileShowsEditableForm() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Profile", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        // The merged NavigationBarItem node carries the click action.
+        composeRule.onNodeWithText("Profile").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Weight", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        // The form renders on a fresh install too: no saved profile is needed
+        // to reach the weight and sex controls.
+        composeRule.onNodeWithText("Weight", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Male", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Female", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun tappingLogShowsDrinkLogTopBar() {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithText("Log", useUnmergedTree = true)
