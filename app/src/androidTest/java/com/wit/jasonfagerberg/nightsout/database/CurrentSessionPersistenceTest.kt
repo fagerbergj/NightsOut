@@ -52,7 +52,7 @@ class CurrentSessionPersistenceTest {
         Drink(UUID.randomUUID(), name, abv, amount, "oz", favorited, true, 123456789L)
 
     @Test
-    fun `addDrinkToCurrentSession makes the drink visible in the current session`() = runBlocking {
+    fun addDrinkToCurrentSessionMakesDrinkVisibleInCurrentSession() = runBlocking {
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
 
         val session = repository.pullCurrentSessionDrinks()
@@ -62,7 +62,7 @@ class CurrentSessionPersistenceTest {
     }
 
     @Test
-    fun `resubmitting the same drink reuses the drink row and appends a session entry`() = runBlocking {
+    fun resubmittingSameDrinkReusesDrinkRowAndAppendsSessionEntry() = runBlocking {
         // the session is a per-add serving list: two beers added means two
         // entries, but both must reference the single reused drinks row
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
@@ -74,7 +74,7 @@ class CurrentSessionPersistenceTest {
     }
 
     @Test
-    fun `replaceCurrentSessionDrink preserves position and count`() = runBlocking {
+    fun replaceCurrentSessionDrinkPreservesPositionAndCount() = runBlocking {
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
         repository.addDrinkToCurrentSession(drink("Wine", 12.0, amount = 5.0), addToSession = true)
 
@@ -88,7 +88,7 @@ class CurrentSessionPersistenceTest {
     }
 
     @Test
-    fun `editing the second of two identical drinks keeps both servings`() = runBlocking {
+    fun editingSecondOfTwoIdenticalDrinksKeepsBothServings() = runBlocking {
         // both Beers resolve to one drink id; replacing by drink_id would
         // delete both session rows and lose the first serving
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
@@ -103,7 +103,7 @@ class CurrentSessionPersistenceTest {
     }
 
     @Test
-    fun `non-session add favorites without touching the current session`() = runBlocking {
+    fun nonSessionAddFavoritesWithoutTouchingCurrentSession() = runBlocking {
         repository.addDrinkToCurrentSession(drink("Beer", 5.0, favorited = true), addToSession = false)
 
         assertTrue(repository.pullCurrentSessionDrinks().isEmpty())
