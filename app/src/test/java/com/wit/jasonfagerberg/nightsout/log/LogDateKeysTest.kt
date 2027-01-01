@@ -57,6 +57,16 @@ class LogDateKeysTest {
     }
 
     @Test
+    fun `weekdayName sweeps a full week starting Sunday`() {
+        // January 3, 2027 is a Sunday; the following six days run to Saturday.
+        val expected = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        val actual = (0..6).map { offset ->
+            LogDateKeys.weekdayName(LogDateKeys.addDays(20270003, offset), Locale.US)
+        }
+        assertThat(actual).containsExactlyElementsOf(expected)
+    }
+
+    @Test
     fun `daysInMonth for January February and December`() {
         assertThat(LogDateKeys.daysInMonth(2027, Calendar.JANUARY)).isEqualTo(31)
         assertThat(LogDateKeys.daysInMonth(2024, Calendar.FEBRUARY)).isEqualTo(29)
