@@ -35,10 +35,7 @@ class SettingsViewModel(
     suspend fun isProfileInit(): Boolean = repository.profileInit.first()
 
     fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch {
-            repository.setActiveThemeMode(mode.toStoredValue())
-            repository.setActiveTheme(mode.toLegacyThemeRes())
-        }
+        viewModelScope.launch { mode.applyTo(repository) }
     }
 
     fun toggleDarkTheme(toggledOn: Boolean) {

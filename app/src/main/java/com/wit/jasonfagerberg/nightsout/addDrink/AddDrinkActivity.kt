@@ -16,10 +16,9 @@ import com.wit.jasonfagerberg.nightsout.constants.Constants
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
 import com.wit.jasonfagerberg.nightsout.settings.ThemeMode
+import com.wit.jasonfagerberg.nightsout.settings.applyTo
 import com.wit.jasonfagerberg.nightsout.settings.isDarkForMode
 import com.wit.jasonfagerberg.nightsout.settings.themeModeFromStored
-import com.wit.jasonfagerberg.nightsout.settings.toLegacyThemeRes
-import com.wit.jasonfagerberg.nightsout.settings.toStoredValue
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -72,12 +71,11 @@ class AddDrinkActivity : ComponentActivity() {
                     isDarkMode = darkMode,
                     onToggleTheme = { enabled ->
                         lifecycleScope.launch {
-                            // Write both keys, mirroring SettingsViewModel.setThemeMode:
+                            // Shared dual-write with SettingsViewModel.setThemeMode:
                             // MainActivity resolves from active_theme_mode, so writing
                             // only the legacy key would revert on return.
                             val mode = if (enabled) ThemeMode.DARK else ThemeMode.LIGHT
-                            settingsRepo.setActiveThemeMode(mode.toStoredValue())
-                            settingsRepo.setActiveTheme(mode.toLegacyThemeRes())
+                            mode.applyTo(settingsRepo)
                         }
                     }
                 )

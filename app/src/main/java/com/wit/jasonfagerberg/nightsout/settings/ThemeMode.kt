@@ -31,6 +31,16 @@ fun ThemeMode.toStoredValue(): String = when (this) {
 }
 
 /**
+ * Persists this mode by writing both the mode key and the legacy style
+ * resource. Every writer must go through here: [themeModeFromStored] gives
+ * the mode key precedence, so writing only the legacy key reverts.
+ */
+suspend fun ThemeMode.applyTo(repository: SettingsRepository) {
+    repository.setActiveThemeMode(toStoredValue())
+    repository.setActiveTheme(toLegacyThemeRes())
+}
+
+/**
  * Legacy style resource written alongside the mode. SYSTEM maps to the light
  * style here; readers that only look at this key cannot express System, so
  * they must resolve via [themeModeFromStored] and [isDarkForMode] instead.
