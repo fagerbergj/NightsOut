@@ -62,11 +62,15 @@ class CurrentSessionPersistenceTest {
     }
 
     @Test
-    fun `resubmitting the same drink does not duplicate the session row`() = runBlocking {
+    fun `resubmitting the same drink reuses the drink row and appends a session entry`() = runBlocking {
+        // the session is a per-add serving list: two beers added means two
+        // entries, but both must reference the single reused drinks row
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
 
-        assertEquals(1, repository.pullCurrentSessionDrinks().size)
+        val session = repository.pullCurrentSessionDrinks()
+        assertEquals(2, session.size)
+        assertEquals(session[0].id, session[1].id)
     }
 
     @Test
