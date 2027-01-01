@@ -15,6 +15,13 @@ class ConverterTest {
     }
 
     @Test
+    fun `blank or unknown weight measurement falls back to lbs`() {
+        // a fresh install stores "" before the profile is saved
+        assertThat(converter.weightToLbs(180.0, "")).isEqualTo(180.0)
+        assertThat(converter.weightToLbs(180.0, "stone")).isEqualTo(180.0)
+    }
+
+    @Test
     fun `convert volume to fluid oz`() {
         assertThat(converter.drinkVolumeToFluidOz(1.0, "oz")).isEqualTo(1.0)
         assertThat(converter.drinkVolumeToFluidOz(5.0, "oz")).isEqualTo(5.0)
