@@ -1,43 +1,117 @@
 package com.wit.jasonfagerberg.nightsout.log.ui
 
+import android.database.SQLException
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wit.jasonfagerberg.nightsout.database.NightsOutRepository
+import com.wit.jasonfagerberg.nightsout.log.LogDateKeys
+import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.models.LogHeader
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+private const val TAG = "LogViewModel"
+
+data class LogUiState(
+    val selectedDate: Int = LogDateKeys.todayKey(),
+    val viewYear: Int = LogDateKeys.parse(LogDateKeys.todayKey()).year,
+    val viewMonthZeroBased: Int = LogDateKeys.parse(LogDateKeys.todayKey()).monthZeroBased,
+    val headers: List<LogHeader> = emptyList(),
+    val drinks: List<Drink> = emptyList(),
+    val isLoading: Boolean = false,
+    val loadError: Boolean = false
+) {
+    /** Header for the selected day, or null when nothing was logged that day. */
+    val selectedHeader: LogHeader?
+        get() = headers.firstOrNull { it.date == selectedDate }
+
+    /** Dates with a logged session; drives the calendar dot indicators. */
+    val loggedDates: Set<Int>
+        get() = headers.map { it.date }.toSet()
+}
 
 class LogViewModel(
     private val repository: NightsOutRepository
 ) : ViewModel() {
 
-    private val _headers = MutableStateFlow(ArrayList<LogHeader>())
-    val headers: StateFlow<ArrayList<LogHeader>> = _headers
+    private val _uiState = MutableStateFlow(LogUiState())
+    val uiState: StateFlow<LogUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch { _headers.value = repository.pullLogHeaders() }
+        loadHeadersAndDrinks()
     }
 
-    fun isEmpty(): Boolean = _headers.value.isEmpty()
-
-    fun getHeaderIndex(date: Int): Int = _headers.value.indexOf(LogHeader(date))
-
-    fun findHeader(date: Int): LogHeader? = _headers.value.find { it.date == date }
-
-    fun addHeader(header: LogHeader) {
-        _headers.value.add(header)
+    /** Selects a day and loads its drinks; the displayed month follows the selection. */
+    fun selectDate(date: Int) {
+        if (date == _uiState.value.selectedDate) return
+        val parts = LogDateKeys.parse(date)
+        _uiState.update {
+            it.copy(
+                selectedDate = date,
+                viewYear = parts.year,
+                viewMonthZeroBased = parts.monthZeroBased,
+                drinks = emptyList(),
+                isLoading = true
+            )
+        }
+        loadDrinks(date)
     }
 
-    fun removeHeader(header: LogHeader) {
-        _headers.value.remove(header)
+    /** Moves the selection by [delta] days, syncing the displayed month on rollover. */
+    fun moveDay(delta: Int) {
+        selectDate(LogDateKeys.addDays(_uiState.value.selectedDate, delta))
     }
 
-    fun removeAll() {
-        _headers.value.clear()
+    /** Shifts only the displayed month; the selected day stays put. */
+    fun shiftViewMonth(delta: Int) {
+        val (year, monthZeroBased) = LogDateKeys.shiftMonth(
+            _uiState.value.viewYear,
+            _uiState.value.viewMonthZeroBased,
+            delta
+        )
+        _uiState.update { it.copy(viewYear = year, viewMonthZeroBased = monthZeroBased) }
     }
 
-    suspend fun updateHeaderAt(index: Int, newHeader: LogHeader) {
-        if (index in _headers.value.indices) _headers.value[index] = newHeader
+    private fun loadHeadersAndDrinks() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                val headers = repository.pullLogHeaders()
+                _uiState.update { it.copy(headers = headers, loadError = false) }
+                loadDrinks(_uiState.value.selectedDate)
+            } catch (e: SQLException) {
+                Log.e(TAG, "Failed to load log headers", e)
+                _uiState.update { it.copy(isLoading = false, loadError = true) }
+            } catch (e: IllegalStateException) {
+                Log.e(TAG, "Failed to load log headers", e)
+                _uiState.update { it.copy(isLoading = false, loadError = true) }
+            }
+        }
+    }
+
+    private fun loadDrinks(date: Int) {
+        viewModelScope.launch {
+            try {
+                val drinks = repository.getLoggedDrinks(date)
+                // A newer selection may have superseded this load; never overwrite it.
+                if (_uiState.value.selectedDate == date) {
+                    _uiState.update { it.copy(drinks = drinks, isLoading = false, loadError = false) }
+                }
+            } catch (e: SQLException) {
+                Log.e(TAG, "Failed to load drinks for $date", e)
+                if (_uiState.value.selectedDate == date) {
+                    _uiState.update { it.copy(isLoading = false, loadError = true) }
+                }
+            } catch (e: IllegalStateException) {
+                Log.e(TAG, "Failed to load drinks for $date", e)
+                if (_uiState.value.selectedDate == date) {
+                    _uiState.update { it.copy(isLoading = false, loadError = true) }
+                }
+            }
+        }
     }
 }
