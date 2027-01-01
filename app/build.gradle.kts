@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,12 +7,32 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) {
+        file.inputStream().use(::load)
+    }
+}
+
+fun resolveBuildProperty(envName: String, propName: String): String =
+    System.getenv(envName)?.trim().takeUnless { it.isNullOrEmpty() }
+        ?: localProperties.getProperty(propName)?.trim().orEmpty()
+
+fun escapeBuildConfigString(value: String): String =
+    value.replace("\\", "\\\\").replace("\"", "\\\"")
+
+val sentryDsn = resolveBuildProperty("SENTRY_DSN", "sentry.dsn")
+val sentryEnvironmentOverride = resolveBuildProperty("SENTRY_ENVIRONMENT", "sentry.environment")
+
 android {
     namespace = "com.wit.jasonfagerberg.nightsout"
     // Compose 1.13 (BOM 2026.12.00) artifacts require Android 37.1 APIs
     compileSdk = 37
     compileSdkMinor = 1
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     defaultConfig {
         applicationId = "com.wit.jasonfagerberg.nightsout"
         minSdk = 24
@@ -18,9 +40,16 @@ android {
         versionCode = 1904
         versionName = "Rattata"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "SENTRY_DSN", "\"${escapeBuildConfigString(sentryDsn)}\"")
     }
     buildTypes {
+        debug {
+            val env = sentryEnvironmentOverride.ifEmpty { "debug" }
+            buildConfigField("String", "SENTRY_ENVIRONMENT", "\"${escapeBuildConfigString(env)}\"")
+        }
         release {
+            val env = sentryEnvironmentOverride.ifEmpty { "release" }
+            buildConfigField("String", "SENTRY_ENVIRONMENT", "\"${escapeBuildConfigString(env)}\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -80,4 +109,5 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation(libs.navigation.compose)
+    implementation(libs.sentry.android)
 }
