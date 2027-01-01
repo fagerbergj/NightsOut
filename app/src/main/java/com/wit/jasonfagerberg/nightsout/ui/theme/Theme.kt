@@ -158,14 +158,11 @@ private val DarkColors = darkColorScheme(
 
 private fun TextStyle.tnum(): TextStyle = copy(fontFeatureSettings = "tnum")
 
-private fun style(size: Float, weight: FontWeight, tabular: Boolean = true): TextStyle {
-    val base = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontSize = size.sp,
-        fontWeight = weight
-    )
-    return if (tabular) base.tnum() else base
-}
+private fun style(size: Float, weight: FontWeight): TextStyle = TextStyle(
+    fontFamily = FontFamily.Default,
+    fontSize = size.sp,
+    fontWeight = weight
+).tnum()
 
 @Suppress("MagicNumber")
 fun composeTypography() = Typography(

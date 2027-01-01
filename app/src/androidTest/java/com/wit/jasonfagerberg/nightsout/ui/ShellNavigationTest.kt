@@ -37,8 +37,10 @@ class ShellNavigationTest {
         composeRule.onNodeWithText("Nights Out").assertDoesNotExist()
     }
 
+    // Icon-vector distinctness is guarded by BottomNavItemTest at unit level;
+    // this only proves all three destinations render in the bottom bar.
     @Test
-    fun bottomNavShowsDistinctIconsForHomeLogAndProfile() {
+    fun bottomNavShowsHomeLogAndProfileDestinations() {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithText("Home", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
