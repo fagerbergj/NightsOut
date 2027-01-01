@@ -25,7 +25,8 @@ data class AddDrinkUiState(
     val complexMode: Boolean = false,
     val favorited: Boolean = false,
     val inputErrors: List<String> = emptyList(),
-    val calculatedABV: Double = Double.NaN
+    val calculatedABV: Double = Double.NaN,
+    val submitting: Boolean = false
 )
 
 data class AlcoholSource(val abv: Double, val amount: Double, val measurement: String) {
@@ -64,9 +65,32 @@ class AddDrinkViewModel(
     }
 
     fun submitDrinkAsync() {
+        if (_uiState.value.submitting) return
         viewModelScope.launch {
-            submitDrink()
+            _uiState.value = _uiState.value.copy(submitting = true)
+            try {
+                submitDrink()
+            } finally {
+                _uiState.value = _uiState.value.copy(submitting = false)
+            }
         }
+    }
+
+    // Edit flow: pre-fill the form from an existing tonight's drink. On submit,
+    // replaceCurrentSessionDrink swaps that session row instead of appending.
+    private var editingDrinkId: UUID? = null
+    private var editingPosition: Int = -1
+
+    fun beginEdit(drink: Drink, position: Int) {
+        editingDrinkId = drink.id
+        editingPosition = position
+        setFormFields(drink.name, drink.abv, drink.amount, drink.measurement.ifEmpty { "oz" })
+        setFavorited(drink.favorited)
+    }
+
+    private fun clearEditState() {
+        editingDrinkId = null
+        editingPosition = -1
     }
 
     fun loadInitialData() {
@@ -89,6 +113,7 @@ class AddDrinkViewModel(
     }
 
     fun onDrinkSelected(drink: Drink) {
+        clearEditState()
         _uiState.value = _uiState.value.copy(
             name = drink.name,
             abvText = drink.abv.toString(),
@@ -258,25 +283,14 @@ class AddDrinkViewModel(
             UUID.randomUUID(), name, abv, amount, measurement,
             state.favorited, true, Constants.getLongTimeNow()
         )
+        drink.favorited = repository.isFavoritedInDB(drink.name) || drink.favorited
 
-        val id = repository.getDrinkIdFromFullDrinkInfo(drink)
-        drink.id = id
-        if (!repository.idInDb(id)) repository.insertDrinkIntoDrinksTable(drink)
-        repository.updateDrinkModifiedTime(drink.id, drink.modifiedTime)
-        repository.updateDrinkSuggestionStatus(drink.id, false)
-        val wasFavorited = repository.isFavoritedInDB(drink.name) || drink.favorited
-        drink.favorited = wasFavorited
-
-        if (canUnfavorite) {
-            repository.insertRowInCurrentSessionTable(drink.id, repository.currentSessionCount())
-            repository.setRecentByName(drink.name, false)
-            repository.setRecentById(drink.id, true)
-            if (drink.favorited) {
-                repository.updateDrinkFavoriteStatus(drink)
-            }
+        val editId = editingDrinkId
+        if (editId != null) {
+            repository.replaceCurrentSessionDrink(editId, drink, editingPosition)
+            clearEditState()
         } else {
-            drink.recent = false
-            repository.updateDrinkFavoriteStatus(drink)
+            repository.addDrinkToCurrentSession(drink, addToSession = canUnfavorite)
         }
 
         // Reset form
