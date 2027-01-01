@@ -12,6 +12,7 @@ import com.wit.jasonfagerberg.nightsout.database.NightsOutRepository
 import com.wit.jasonfagerberg.nightsout.dialogs.SimpleDialog
 import com.wit.jasonfagerberg.nightsout.domain.BacCalculator
 import com.wit.jasonfagerberg.nightsout.models.Drink
+import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
 import com.wit.jasonfagerberg.nightsout.utils.Converter
  import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,12 +43,16 @@ data class HomeUiState(
     val timeSettings: TimeSettings = TimeSettings(-1, -1, false),
     val standardDrinksConsumed: Double = 0.0,
     val drinkingDuration: Double = 0.0,
+    val sessionDurationText: String? = null,
+    val estimatedSoberText: String? = null,
+    val profileWeightSet: Boolean = false,
     // set once if the initial repository load throws; surfaced as a toast, never cleared back
     val loadError: Boolean = false
 )
 
 class HomeViewModel(
-    private val repository: NightsOutRepository
+    private val repository: NightsOutRepository,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -60,7 +65,51 @@ class HomeViewModel(
     private val _initialLoadComplete = MutableStateFlow(false)
     val initialLoadComplete: StateFlow<Boolean> = _initialLoadComplete
 
+    private var profileInitValue: Boolean = false
+
     init {
+        refreshCurrentSession()
+        // hydrate time settings and profile from SettingsRepository so BAC uses
+        // the saved weight/sex and time picks survive process restarts
+        viewModelScope.launch {
+            settingsRepository.startTimeMin.collect { v -> withTimeSettings(startTimeMin = v) }
+        }
+        viewModelScope.launch {
+            settingsRepository.endTimeMin.collect { v -> withTimeSettings(endTimeMin = v) }
+        }
+        viewModelScope.launch {
+            settingsRepository.use24HourTime.collect { v -> withTimeSettings(use24HourTime = v) }
+        }
+        viewModelScope.launch {
+            settingsRepository.profileSex.collect { v ->
+                sex.value = v
+                _uiState.value = enriched(_uiState.value)
+            }
+        }
+        viewModelScope.launch {
+            settingsRepository.profileWeight.collect { v ->
+                weight.value = v.toDouble()
+                _uiState.value = enriched(_uiState.value)
+            }
+        }
+        viewModelScope.launch {
+            settingsRepository.profileWeightMeasurement.collect { v ->
+                if (v in listOf("kg", "lbs")) {
+                    weightMeasurement.value = v
+                    _uiState.value = enriched(_uiState.value)
+                }
+            }
+        }
+        viewModelScope.launch {
+            settingsRepository.profileInit.collect { v ->
+                profileInitValue = v
+                _uiState.value = enriched(_uiState.value)
+            }
+        }
+    }
+
+    /** Reloads tonight's session from the repository; safe to call on every Home entry. */
+    fun refreshCurrentSession() {
         viewModelScope.launch {
             try {
                 applyLoadedDrinks(repository.pullCurrentSessionDrinks())
@@ -75,26 +124,43 @@ class HomeViewModel(
 
     // shared by init (repository load) and addCurrentSessionDrinks (manual refresh) - one emit, not one per drink
     private fun applyLoadedDrinks(drinks: List<Drink>) {
-        val newBac = calculateBACInternal(drinks)
-        _uiState.value = _uiState.value.copy(
-            drinks = drinks,
+        _uiState.value = enriched(_uiState.value.copy(drinks = drinks))
+    }
+
+    private fun withTimeSettings(
+        startTimeMin: Int = _uiState.value.timeSettings.startTimeMin,
+        endTimeMin: Int = _uiState.value.timeSettings.endTimeMin,
+        use24HourTime: Boolean = _uiState.value.timeSettings.use24HourTime
+    ) {
+        _uiState.value = enriched(
+            _uiState.value.copy(timeSettings = TimeSettings(startTimeMin, endTimeMin, use24HourTime))
+        )
+    }
+
+    /** Recomputes every derived field (BAC, duration, texts) from [state]. */
+    private fun enriched(state: HomeUiState): HomeUiState {
+        val newBac = calculateBACInternal(state.drinks, state.timeSettings)
+        val soberMin = SessionTimeFormatting.estimatedSoberTimeMin(state.timeSettings.endTimeMin, newBac)
+        return state.copy(
             bacValue = newBac,
             bacState = determineBacState(newBac),
-            standardDrinksConsumed = calcStandardDrinks(drinks),
-            drinkingDuration = calcDuration()
+            standardDrinksConsumed = calcStandardDrinks(state.drinks),
+            drinkingDuration = BacCalculator.hoursElapsed(
+                state.timeSettings.startTimeMin, state.timeSettings.endTimeMin
+            ),
+            sessionDurationText = SessionTimeFormatting.formatSessionDuration(
+                state.timeSettings.startTimeMin, state.timeSettings.endTimeMin
+            ),
+            estimatedSoberText = soberMin?.let {
+                SessionTimeFormatting.formatClockTime(it, state.timeSettings.use24HourTime)
+            },
+            profileWeightSet = profileInitValue && weight.value > 0.0
         )
     }
 
     fun addDrink(drink: Drink) {
         viewModelScope.launch {
-            val current = _uiState.value
-            val newDrinks = current.drinks + drink
-            val newBac = calculateBACInternal(newDrinks)
-            _uiState.value = current.copy(
-                drinks = newDrinks,
-                bacValue = newBac,
-                bacState = determineBacState(newBac)
-            )
+            _uiState.value = enriched(_uiState.value.copy(drinks = _uiState.value.drinks + drink))
         }
     }
 
@@ -104,14 +170,11 @@ class HomeViewModel(
             if (position >= current.drinks.size) return@launch
             repository.deleteCurrentSessionAt(position)
             val newDrinks = current.drinks.toMutableList().apply { removeAt(position) }
-            val newBac = calculateBACInternal(newDrinks)
-            _uiState.value = current.copy(
-                drinks = newDrinks,
-                bacValue = newBac,
-                bacState = determineBacState(newBac)
-            )
+            _uiState.value = enriched(current.copy(drinks = newDrinks))
         }
     }
+
+    fun editDrinkAt(position: Int): Drink? = _uiState.value.drinks.getOrNull(position)
 
     fun updateTimeSettings(
         startTimeMin: Int,
@@ -119,13 +182,10 @@ class HomeViewModel(
         use24HourTime: Boolean = _uiState.value.timeSettings.use24HourTime
     ) {
         viewModelScope.launch {
-            val current = _uiState.value
-            val newBac = calculateBACInternal(current.drinks)
-            _uiState.value = current.copy(
-                timeSettings = TimeSettings(startTimeMin, endTimeMin, use24HourTime),
-                bacValue = newBac,
-                bacState = determineBacState(newBac)
-            )
+            settingsRepository.setStartTimeMin(startTimeMin)
+            settingsRepository.setEndTimeMin(endTimeMin)
+            settingsRepository.setUse24HourTime(use24HourTime)
+            withTimeSettings(startTimeMin, endTimeMin, use24HourTime)
         }
     }
 
@@ -134,12 +194,7 @@ class HomeViewModel(
             this@HomeViewModel.sex.value = sex
             this@HomeViewModel.weight.value = weight
             this@HomeViewModel.weightMeasurement.value = weightMeasurement
-            val current = _uiState.value
-            val newBac = calculateBACInternal(current.drinks)
-            _uiState.value = current.copy(
-                bacValue = newBac,
-                bacState = determineBacState(newBac)
-            )
+            _uiState.value = enriched(_uiState.value)
         }
     }
 
@@ -148,14 +203,7 @@ class HomeViewModel(
     }
 
     fun recalibrate() {
-        viewModelScope.launch {
-            val current = _uiState.value
-            val newBac = calculateBACInternal(current.drinks)
-            _uiState.value = current.copy(
-                bacValue = newBac,
-                bacState = determineBacState(newBac)
-            )
-        }
+        viewModelScope.launch { _uiState.value = enriched(_uiState.value) }
     }
 
     fun clearSession() {
@@ -198,7 +246,9 @@ class HomeViewModel(
         dialog.setNeutralFunction { dialog.dismiss() }
     }
 
-    fun calculateBACValue(): Double = calculateBACInternal(_uiState.value.drinks)
+    fun calculateBACValue(): Double = calculateBACInternal(
+        _uiState.value.drinks, _uiState.value.timeSettings
+    )
     fun getStandardDrinksConsumed(): Double = _uiState.value.standardDrinksConsumed
     fun getDrinkingDuration(): Double = _uiState.value.drinkingDuration
    fun getConverter(): Converter = Converter()
@@ -253,12 +303,7 @@ class HomeViewModel(
         return converter.fluidOzToGrams(BacCalculator.alcoholOz(bacDrinks)) / 14.0
     }
 
-    private fun calcDuration(): Double {
-        val current = _uiState.value
-        return BacCalculator.hoursElapsed(current.timeSettings.startTimeMin, current.timeSettings.endTimeMin)
-    }
-
-    private fun calculateBACInternal(drinks: List<Drink>): Double {
+    private fun calculateBACInternal(drinks: List<Drink>, timeSettings: TimeSettings): Double {
         val converter = Converter()
         val bacDrinks = drinks.map {
             BacCalculator.Drink(converter.drinkVolumeToFluidOz(it.amount, it.measurement), it.abv)
@@ -266,8 +311,7 @@ class HomeViewModel(
         val weightInLbs = converter.weightToLbs(weight.value, weightMeasurement.value)
         return BacCalculator.calculate(
             bacDrinks, weightInLbs, sex.value,
-            _uiState.value.timeSettings.startTimeMin,
-            _uiState.value.timeSettings.endTimeMin
+            timeSettings.startTimeMin, timeSettings.endTimeMin
         )
     }
 

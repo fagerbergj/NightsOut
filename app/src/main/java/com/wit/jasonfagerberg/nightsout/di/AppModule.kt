@@ -37,7 +37,7 @@ val appModule = module {
     single { get<NightsOutDatabase>().drinkDao() }
     single { get<NightsOutDatabase>().logDao() }
     single { NightsOutRepository(get(), get(), get(), androidContext()) }
-    viewModel { HomeViewModel(get()) }
+    viewModel { HomeViewModel(get(), get()) }
     viewModel { ProfileViewModel(get()) }
     viewModel { ManageDBViewModel(get()) }
     viewModel { AddDrinkViewModel(get()) }
