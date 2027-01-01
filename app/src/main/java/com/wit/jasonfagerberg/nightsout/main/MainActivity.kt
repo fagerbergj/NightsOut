@@ -25,6 +25,7 @@ import com.wit.jasonfagerberg.nightsout.addDrink.ui.AddDrinkScreen
 import com.wit.jasonfagerberg.nightsout.home.HomeViewModel
 import com.wit.jasonfagerberg.nightsout.home.ui.HomeScreen
 import com.wit.jasonfagerberg.nightsout.log.ui.LogNavScreen
+import com.wit.jasonfagerberg.nightsout.log.ui.LogViewModel
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBScreen
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBViewModel
 import com.wit.jasonfagerberg.nightsout.profile.LocalProfileActions
@@ -47,6 +48,7 @@ class MainActivity : AppCompatActivity() {
     private val profileViewModel        : ProfileViewModel    by viewModel()
     private val addDrinkViewModel       : AddDrinkViewModel   by viewModel()
     private val manageDBViewModel       : ManageDBViewModel   by viewModel()
+    private val logViewModel            : LogViewModel        by viewModel()
     private val settingsViewModel       : SettingsViewModel   by viewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -91,7 +93,7 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     composable("log") {
-                        LogNavScreen(isDarkMode = isDarkMode, onToggleTheme = onToggleTheme)
+                        LogNavScreen(viewModel = logViewModel, isDarkMode = isDarkMode, onToggleTheme = onToggleTheme)
                     }
 
                     composable("profile") {
