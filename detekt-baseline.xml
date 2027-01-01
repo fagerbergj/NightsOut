@@ -2,22 +2,17 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ConstructorParameterNaming:NotificationHelper.kt$NotificationHelper$private val CHANNEL_ID: String</ID>
     <ID>CyclomaticComplexMethod:AddDrinkScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel)</ID>
     <ID>CyclomaticComplexMethod:AddDrinkViewModel.kt$AddDrinkViewModel$suspend fun submitDrink(): Boolean</ID>
-    <ID>FunctionNaming:ProfileScreen.kt$private fun _showClearDialog(ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, onChanged: () -&gt; Unit)</ID>
-    <ID>FunctionNaming:ProfileScreen.kt$private fun _showRemoveDialog( ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, drink: Drink, onChanged: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:Theme.kt$fun ComposeShapes()</ID>
-    <ID>FunctionNaming:Theme.kt$fun ComposeTypography()</ID>
     <ID>LongMethod:AddDrinkScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel)</ID>
     <ID>LongMethod:HomeScreen.kt$@Composable fun DrinkListItem( drink: Drink, onDelete: () -&gt; Unit, onFavoriteToggle: (Drink) -&gt; Unit )</ID>
     <ID>LongMethod:HomeScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen( viewModel: HomeViewModel, onAddDrinkClicked: () -&gt; Unit, onDrinksLoadFailed: () -&gt; Unit = {} )</ID>
-    <ID>LongParameterList:DatabaseMigrations.kt$UuidMigration.DrinkRow$(val id: String, val name: String, val abv: Double, val amount: Double, val measurement: String, val recent: Int, val modifiedTime: Long, val dontSuggest: Int)</ID>
     <ID>LongParameterList:Drink.kt$Drink$( var id: UUID, var name: String, var abv: Double = 0.0, var amount: Double = 0.0, var measurement: String = "", var favorited: Boolean = false, var recent: Boolean = false, var modifiedTime: Long = 0 )</ID>
     <ID>LongParameterList:DrinkDao.kt$DrinkDao$(id: String, name: String, abv: Double, amount: Double, measurement: String, recent: Int)</ID>
     <ID>LongParameterList:HomeScreen.kt$( context: android.content.Context, initialHour: Int, initialMinute: Int, use24HourTime: Boolean, onTimeSet: (Int, Int) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( iconInfo: Boolean, titleText: String, subtitleText: String? = null, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, infoOnClick: (() -&gt; Unit)? = null )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( showBac: Boolean, isDarkMode: Boolean, use24h: Boolean, onToggleBac: (Boolean) -&gt; Unit, onToggleDarkMode: (Boolean) -&gt; Unit, onToggle24h: (Boolean) -&gt; Unit )</ID>
+    <ID>LongParameterList:UuidMigration.kt$UuidMigration.DrinkRow$(val id: String, val name: String, val abv: Double, val amount: Double, val measurement: String, val recent: Int, val modifiedTime: Long, val dontSuggest: Int)</ID>
     <ID>MagicNumber:AddDrinkScreen.kt$0xFF2196F3</ID>
     <ID>MagicNumber:AddDrinkScreen.kt$0xFFB0BEC5</ID>
     <ID>MagicNumber:AddDrinkViewModel.kt$AddDrinkViewModel$100.0</ID>
@@ -48,11 +43,6 @@
     <ID>MagicNumber:Converter.kt$Converter$60</ID>
     <ID>MagicNumber:DatabaseAdoption.kt$DatabaseAdoption$3</ID>
     <ID>MagicNumber:DatabaseAdoption.kt$DatabaseAdoption$5</ID>
-    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$3</ID>
-    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$4</ID>
-    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$5</ID>
-    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$6</ID>
-    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$7</ID>
     <ID>MagicNumber:HomeScreen.kt$0.5f</ID>
     <ID>MagicNumber:HomeScreen.kt$20</ID>
     <ID>MagicNumber:HomeScreen.kt$60</ID>
@@ -102,8 +92,11 @@
     <ID>MagicNumber:Theme.kt$ThemeShades$0xFFBDBDBD</ID>
     <ID>MagicNumber:Theme.kt$ThemeShades$0xFFCFD8DC</ID>
     <ID>MagicNumber:Theme.kt$ThemeShades$0xFFE57373</ID>
-    <ID>MatchingDeclarationName:DatabaseMigrations.kt$UuidMigration : Migration</ID>
-    <ID>MatchingDeclarationName:ProfileScreen.kt$ProfileActions</ID>
+    <ID>MagicNumber:UuidMigration.kt$UuidMigration$3</ID>
+    <ID>MagicNumber:UuidMigration.kt$UuidMigration$4</ID>
+    <ID>MagicNumber:UuidMigration.kt$UuidMigration$5</ID>
+    <ID>MagicNumber:UuidMigration.kt$UuidMigration$6</ID>
+    <ID>MagicNumber:UuidMigration.kt$UuidMigration$7</ID>
     <ID>MaxLineLength:AddDrinkScreen.kt$ExposedDropdownMenu</ID>
     <ID>MaxLineLength:AddDrinkScreen.kt$Row</ID>
     <ID>MaxLineLength:AddDrinkScreen.kt$Text("${"%.1f".format(drink.abv)}% · ${drink.amount} ${drink.measurement}")</ID>
@@ -141,7 +134,6 @@
     <ID>MaxLineLength:NightsOutRepository.kt$NightsOutRepository$suspend</ID>
     <ID>MaxLineLength:NotificationHelper.kt$NotificationHelper$ContextCompat.checkSelfPermission(mContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED</ID>
     <ID>MaxLineLength:NotificationHelper.kt$NotificationHelper$fun</ID>
-    <ID>MaxLineLength:ProfileScreen.kt$FavoritesRow(favoritesSnapshot) { drink -&gt; _showRemoveDialog(ctx, acts, scope, drink, onFavoritesChanged) }</ID>
     <ID>MaxLineLength:ProfileScreen.kt$OutlinedTextField(value = state.weightText, onValueChange = vm::setWeightText, modifier = Modifier.weight(3f), singleLine = true)</ID>
     <ID>MaxLineLength:ProfileScreen.kt$Row</ID>
     <ID>MaxLineLength:ProfileScreen.kt$Text(text = ctx.getString(R.string.favorites), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), textAlign = TextAlign.Start)</ID>
@@ -179,16 +171,15 @@
     <ID>ReturnCount:AddDrinkViewModel.kt$AddDrinkViewModel$suspend fun submitDrink(): Boolean</ID>
     <ID>ReturnCount:DatabaseAdoption.kt$DatabaseAdoption$private fun needsNormalization(db: SQLiteDatabase, table: String, pkColumn: String): Boolean</ID>
     <ID>ReturnCount:ProfileViewModel.kt$ProfileViewModel$private suspend fun doSave(): SaveResult</ID>
-    <ID>SpreadOperator:AppModule.kt$(*UuidMigration.ALL)</ID>
     <ID>TooManyFunctions:AddDrinkViewModel.kt$AddDrinkViewModel : ViewModel</ID>
     <ID>TooManyFunctions:Converter.kt$Converter</ID>
-    <ID>TooManyFunctions:DatabaseMigrations.kt$UuidMigration : Migration</ID>
     <ID>TooManyFunctions:DrinkDao.kt$DrinkDao</ID>
     <ID>TooManyFunctions:HomeViewModel.kt$HomeViewModel : ViewModel</ID>
     <ID>TooManyFunctions:NightsOutActivity.kt$NightsOutActivity : AppCompatActivity</ID>
     <ID>TooManyFunctions:NightsOutRepository.kt$NightsOutRepository</ID>
     <ID>TooManyFunctions:ProfileScreen.kt$com.wit.jasonfagerberg.nightsout.profile.ProfileScreen.kt</ID>
     <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository</ID>
+    <ID>TooManyFunctions:UuidMigration.kt$UuidMigration : Migration</ID>
     <ID>WildcardImport:HomeScreen.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:HomeScreen.kt$import androidx.compose.material3.*</ID>
     <ID>WildcardImport:HomeScreen.kt$import androidx.compose.runtime.*</ID>

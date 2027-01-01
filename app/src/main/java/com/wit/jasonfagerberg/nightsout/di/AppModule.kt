@@ -25,7 +25,7 @@ val appModule = module {
         DatabaseAdoption.normalizeIfNeeded(androidContext())
         Room.databaseBuilder<NightsOutDatabase>(androidContext(), Constants.DB_NAME)
             .createFromAsset("nights_out_db.db")
-            .addMigrations(*UuidMigration.ALL)
+            .apply { UuidMigration.ALL.forEach { addMigrations(it) } }
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(connection: SQLiteConnection) {
                     // asset-copy failure fallback: Room only creates entity tables itself
