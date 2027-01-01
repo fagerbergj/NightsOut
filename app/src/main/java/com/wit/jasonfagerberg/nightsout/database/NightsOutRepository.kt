@@ -114,9 +114,9 @@ class NightsOutRepository(
      * session in a single transaction, so a crash mid-submit cannot leave the
      * drink row written but the session row missing (or vice versa).
      * Reuses an existing drink row when name/abv/amount/measurement match;
-     * [drink] is mutated to carry the resolved id. Favorite sync mirrors the
-     * old AddDrinkViewModel call sites: session adds sync only when the drink
-     * is favorited, while non-session (favorite) adds always sync.
+     * [drink] is mutated to carry the resolved id. Favorite sync only ever
+     * inserts when the drink is favorited, and removes a stored favorite
+     * when it is not.
      */
     suspend fun addDrinkToCurrentSession(drink: Drink, addToSession: Boolean) = dbMutex.withLock {
         db.withTransaction {
@@ -176,7 +176,7 @@ class NightsOutRepository(
         val favoritedInDB = drinkDao.countFavoritesByName(drink.name) == 1
         if (favoritedInDB && !drink.favorited) {
             drinkDao.deleteFavoriteByName(drink.name)
-        } else if (!favoritedInDB) {
+        } else if (!favoritedInDB && drink.favorited) {
             drinkDao.insertFavorite(drink.name, drink.id.toString())
         }
     }
