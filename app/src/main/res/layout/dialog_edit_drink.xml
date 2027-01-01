@@ -16,8 +16,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/text_add_drink_abv"
         app:layout_constraintEnd_toStartOf="@+id/percent"
         app:layout_constraintStart_toStartOf="@+id/edit_add_drink_amount"
-        app:layout_constraintTop_toTopOf="@+id/text_add_drink_abv"
-        tools:targetApi="o" />
+        app:layout_constraintTop_toTopOf="@+id/text_add_drink_abv" />
 
     <EditText
         android:id="@+id/edit_add_drink_amount"
@@ -30,8 +29,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/text_add_drink_amount"
         app:layout_constraintEnd_toStartOf="@+id/spinner_add_drink_amount"
         app:layout_constraintStart_toEndOf="@+id/text_add_drink_amount"
-        app:layout_constraintTop_toTopOf="@+id/text_add_drink_amount"
-        tools:targetApi="o" />
+        app:layout_constraintTop_toTopOf="@+id/text_add_drink_amount" />
 
     <EditText
         android:id="@+id/edit_edit_drink_name"

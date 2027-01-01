@@ -1,4 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <style name="AppTheme" parent="Theme.MaterialComponents.Light.DarkActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -13,11 +13,7 @@
     </style>
 
     <style name="DarkCheckBox" parent="Widget.AppCompat.CompoundButton.CheckBox">
-        <item name="android:buttonTint" tools:targetApi="lollipop">@color/colorPrimary</item>
-    </style>
-
-    <style name="DarkDialog" parent="Theme.MaterialComponents.Dialog">
-        <item name="colorAccent">@color/colorGray</item>
+        <item name="android:buttonTint">@color/colorPrimary</item>
     </style>
 
     <style name="HomeButtonTheme" parent="Theme.MaterialComponents.Light">

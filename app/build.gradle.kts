@@ -35,7 +35,7 @@ android {
     }
     defaultConfig {
         applicationId = "com.wit.jasonfagerberg.nightsout"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 36
         versionCode = 1904
         versionName = "Rattata"
