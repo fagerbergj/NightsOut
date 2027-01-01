@@ -16,6 +16,13 @@ Ad free Blood Alcohol Concentration calculator
 ![alt text](https://github.com/fagerbergj/NightsOut/blob/master/imgs/screenshot3.webp "Logo Title Text 1")
 
 
+# Crash Reporting (Optional)
+Sentry / GlitchTip crash reporting is opt-in and disabled by default when no DSN is configured. To enable it for a build:
+* Local builds: add `sentry.dsn=<your-dsn>` (and optionally `sentry.environment=<env>`) to `local.properties` (gitignored).
+* CI / release builds: set the `SENTRY_DSN` (and optional `SENTRY_ENVIRONMENT`) environment variable (e.g. from a GitHub Actions secret).
+
+Never commit a real DSN to the repository.
+
 # Developer
 * Jason Fagerberg
 * https://github.com/fagerbergj

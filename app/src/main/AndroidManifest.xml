@@ -14,6 +14,10 @@
         android:windowSoftInputMode="adjustResize|stateHidden"
         tools:ignore="GoogleAppIndexingWarning"
         android:name=".main.NightsOutApplication">
+        <!-- Opt-in crash reporting is initialized manually in NightsOutApplication when SENTRY_DSN is set -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
         <activity android:name=".settings.SettingsActivity" />
         <activity
             android:name=".main.MainActivity"
