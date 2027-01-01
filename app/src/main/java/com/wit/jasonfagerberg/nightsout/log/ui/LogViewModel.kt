@@ -70,6 +70,12 @@ class LogViewModel(
         loadDrinks(date)
     }
 
+    /** Retries the initial header load after a global header-load failure. */
+    fun retryLoad() {
+        _uiState.update { it.copy(loadError = false, isLoading = true) }
+        loadHeadersAndDrinks()
+    }
+
     /** Retries loading the selected day's drinks after a scoped drink-load failure. */
     fun retryLoadDrinks() {
         _uiState.update { it.copy(drinksLoadError = false, isLoading = true) }

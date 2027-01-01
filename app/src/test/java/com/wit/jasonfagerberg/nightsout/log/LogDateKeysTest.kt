@@ -67,6 +67,13 @@ class LogDateKeysTest {
     }
 
     @Test
+    fun `selectedDayLabel combines weekday and ordinal date`() {
+        Locale.setDefault(Locale.US)
+        assertThat(LogDateKeys.selectedDayLabel(20270001)).isEqualTo("Friday, January 1st")
+        assertThat(LogDateKeys.selectedDayLabel(20270003)).isEqualTo("Sunday, January 3rd")
+    }
+
+    @Test
     fun `daysInMonth for January February and December`() {
         assertThat(LogDateKeys.daysInMonth(2027, Calendar.JANUARY)).isEqualTo(31)
         assertThat(LogDateKeys.daysInMonth(2024, Calendar.FEBRUARY)).isEqualTo(29)

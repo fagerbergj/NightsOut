@@ -1,5 +1,6 @@
 package com.wit.jasonfagerberg.nightsout.log
 
+import com.wit.jasonfagerberg.nightsout.models.LogHeader
 import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.Locale
@@ -93,6 +94,10 @@ object LogDateKeys {
      */
     fun weekdayName(date: Int, locale: Locale = Locale.getDefault()): String =
         DateFormatSymbols(locale).weekdays[toCalendar(date).get(Calendar.DAY_OF_WEEK)]
+
+    /** Selected-day heading, e.g. `"Friday, January 1st"`, in the default locale. */
+    fun selectedDayLabel(date: Int): String =
+        "${weekdayName(date)}, ${LogHeader(date).dateString}"
 
     fun daysInMonth(year: Int, monthZeroBased: Int): Int {
         require(monthZeroBased in Calendar.JANUARY..Calendar.DECEMBER) {

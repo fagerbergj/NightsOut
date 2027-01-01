@@ -87,7 +87,7 @@ fun LogCalendarScreen(
                 )
             }
             Text(
-                text = selectedDayLabel(uiState.selectedDate),
+                text = LogDateKeys.selectedDayLabel(uiState.selectedDate),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -359,5 +359,3 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
     }
 }
 
-private fun selectedDayLabel(date: Int): String =
-    "${LogDateKeys.weekdayName(date)}, ${LogHeader(date).dateString}"
