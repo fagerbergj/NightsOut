@@ -1,0 +1,212 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ConstructorParameterNaming:NotificationHelper.kt$NotificationHelper$private val CHANNEL_ID: String</ID>
+    <ID>CyclomaticComplexMethod:AddDrinkScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel)</ID>
+    <ID>CyclomaticComplexMethod:AddDrinkViewModel.kt$AddDrinkViewModel$suspend fun submitDrink(): Boolean</ID>
+    <ID>EmptyElseBlock:MainActivity.kt$MainActivity${}</ID>
+    <ID>FunctionNaming:ProfileScreen.kt$private fun _showClearDialog(ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, onChanged: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:ProfileScreen.kt$private fun _showRemoveDialog( ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, drink: Drink, onChanged: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:Theme.kt$fun ComposeShapes()</ID>
+    <ID>FunctionNaming:Theme.kt$fun ComposeTypography()</ID>
+    <ID>ImplicitDefaultLocale:AddDrinkScreen.kt$String.format("%.2f%%", source.abv)</ID>
+    <ID>ImplicitDefaultLocale:BacInfoDialog.kt$BacInfoDialog$String.format("%.2f", _standardDrinksConsumed)</ID>
+    <ID>ImplicitDefaultLocale:BacInfoDialog.kt$BacInfoDialog$String.format("%.3f", _bac)</ID>
+    <ID>LongMethod:AddDrinkScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel)</ID>
+    <ID>LongMethod:HomeScreen.kt$@Composable fun DrinkListItem( drink: Drink, onDelete: () -&gt; Unit, onFavoriteToggle: (Drink) -&gt; Unit )</ID>
+    <ID>LongMethod:HomeScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun HomeScreen( viewModel: HomeViewModel, onAddDrinkClicked: () -&gt; Unit, onDrinksLoadFailed: () -&gt; Unit = {} )</ID>
+    <ID>LongParameterList:DatabaseMigrations.kt$UuidMigration.DrinkRow$(val id: String, val name: String, val abv: Double, val amount: Double, val measurement: String, val recent: Int, val modifiedTime: Long, val dontSuggest: Int)</ID>
+    <ID>LongParameterList:Drink.kt$Drink$( var id: UUID, var name: String, var abv: Double = 0.0, var amount: Double = 0.0, var measurement: String = "", var favorited: Boolean = false, var recent: Boolean = false, var modifiedTime: Long = 0 )</ID>
+    <ID>LongParameterList:DrinkDao.kt$DrinkDao$(id: String, name: String, abv: Double, amount: Double, measurement: String, recent: Int)</ID>
+    <ID>LongParameterList:HomeScreen.kt$( context: android.content.Context, initialHour: Int, initialMinute: Int, use24HourTime: Boolean, onTimeSet: (Int, Int) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$( iconInfo: Boolean, titleText: String, subtitleText: String? = null, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, infoOnClick: (() -&gt; Unit)? = null )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$( showBac: Boolean, isDarkMode: Boolean, use24h: Boolean, onToggleBac: (Boolean) -&gt; Unit, onToggleDarkMode: (Boolean) -&gt; Unit, onToggle24h: (Boolean) -&gt; Unit, onProfileInitCheck: () -&gt; Boolean )</ID>
+    <ID>MagicNumber:AddDrinkScreen.kt$0xFF2196F3</ID>
+    <ID>MagicNumber:AddDrinkScreen.kt$0xFFB0BEC5</ID>
+    <ID>MagicNumber:AddDrinkViewModel.kt$AddDrinkViewModel$100.0</ID>
+    <ID>MagicNumber:AddDrinkViewModel.kt$AddDrinkViewModel$560</ID>
+    <ID>MagicNumber:BacCalculator.kt$BacCalculator$100</ID>
+    <ID>MagicNumber:BacCalculator.kt$BacCalculator$60.0</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$.0008</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$.5</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$0.0075</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$0.015</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$0.04</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$100.0</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$4</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$450</ID>
+    <ID>MagicNumber:BacInfoDialog.kt$BacInfoDialog$96</ID>
+    <ID>MagicNumber:BacNotificationService.kt$BacNotificationService$500</ID>
+    <ID>MagicNumber:BacNotificationService.kt$BacNotificationService$60</ID>
+    <ID>MagicNumber:Converter.kt$Converter$0.033814</ID>
+    <ID>MagicNumber:Converter.kt$Converter$1.5</ID>
+    <ID>MagicNumber:Converter.kt$Converter$10</ID>
+    <ID>MagicNumber:Converter.kt$Converter$100</ID>
+    <ID>MagicNumber:Converter.kt$Converter$12</ID>
+    <ID>MagicNumber:Converter.kt$Converter$12.0</ID>
+    <ID>MagicNumber:Converter.kt$Converter$16.0</ID>
+    <ID>MagicNumber:Converter.kt$Converter$2.205</ID>
+    <ID>MagicNumber:Converter.kt$Converter$23.3333333</ID>
+    <ID>MagicNumber:Converter.kt$Converter$5.0</ID>
+    <ID>MagicNumber:Converter.kt$Converter$60</ID>
+    <ID>MagicNumber:DatabaseAdoption.kt$DatabaseAdoption$3</ID>
+    <ID>MagicNumber:DatabaseAdoption.kt$DatabaseAdoption$5</ID>
+    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$3</ID>
+    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$4</ID>
+    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$5</ID>
+    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$6</ID>
+    <ID>MagicNumber:DatabaseMigrations.kt$UuidMigration$7</ID>
+    <ID>MagicNumber:HomeScreen.kt$0.5f</ID>
+    <ID>MagicNumber:HomeScreen.kt$20</ID>
+    <ID>MagicNumber:HomeScreen.kt$60</ID>
+    <ID>MagicNumber:HomeScreen.kt$9.5</ID>
+    <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$0.04</ID>
+    <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$0.07</ID>
+    <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$0.12</ID>
+    <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$0.2</ID>
+    <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$0.4</ID>
+    <ID>MagicNumber:HomeViewModel.kt$HomeViewModel$14.0</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$10</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$11</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$13</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$3</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$4</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$6</ID>
+    <ID>MagicNumber:LogHeader.kt$LogHeader$8</ID>
+    <ID>MagicNumber:NightsOutActivity.kt$NightsOutActivity$450</ID>
+    <ID>MagicNumber:NightsOutRepository.kt$NightsOutRepository$25</ID>
+    <ID>MagicNumber:ProfileScreen.kt$3f</ID>
+    <ID>MagicNumber:ProfileScreen.kt$450</ID>
+    <ID>MagicNumber:ProfileViewModel.kt$ProfileViewModel$0.01</ID>
+    <ID>MagicNumber:ProfileViewModel.kt$ProfileViewModel$20</ID>
+    <ID>MagicNumber:SettingsActivity.kt$SettingsActivity.&lt;no name provided&gt;$4</ID>
+    <ID>MagicNumber:SettingsScreen.kt$1440</ID>
+    <ID>MagicNumber:SettingsScreen.kt$60000</ID>
+    <ID>MagicNumber:Theme.kt$0xFF0D47A1</ID>
+    <ID>MagicNumber:Theme.kt$0xFF121212</ID>
+    <ID>MagicNumber:Theme.kt$0xFF1E1E1E</ID>
+    <ID>MagicNumber:Theme.kt$0xFF1E88E5</ID>
+    <ID>MagicNumber:Theme.kt$0xFF212121</ID>
+    <ID>MagicNumber:Theme.kt$0xFF40C4FF</ID>
+    <ID>MagicNumber:Theme.kt$0xFF64B5F6</ID>
+    <ID>MagicNumber:Theme.kt$0xFF90A4AE</ID>
+    <ID>MagicNumber:Theme.kt$0xFFB3E5FC</ID>
+    <ID>MagicNumber:Theme.kt$0xFFCF6679</ID>
+    <ID>MagicNumber:Theme.kt$0xFFCFD8DC</ID>
+    <ID>MagicNumber:Theme.kt$0xFFF44336</ID>
+    <ID>MagicNumber:Theme.kt$BacStateColors$0xFF000000</ID>
+    <ID>MagicNumber:Theme.kt$BacStateColors$0xFF4CAF50</ID>
+    <ID>MagicNumber:Theme.kt$BacStateColors$0xFFCDDC39</ID>
+    <ID>MagicNumber:Theme.kt$BacStateColors$0xFFF44336</ID>
+    <ID>MagicNumber:Theme.kt$BacStateColors$0xFFFF9800</ID>
+    <ID>MagicNumber:Theme.kt$StatusColors$0xFF4CAF50</ID>
+    <ID>MagicNumber:Theme.kt$StatusColors$0xFFF44336</ID>
+    <ID>MagicNumber:Theme.kt$ThemeShades$0xFF40C4FF</ID>
+    <ID>MagicNumber:Theme.kt$ThemeShades$0xFFBDBDBD</ID>
+    <ID>MagicNumber:Theme.kt$ThemeShades$0xFFCFD8DC</ID>
+    <ID>MagicNumber:Theme.kt$ThemeShades$0xFFE57373</ID>
+    <ID>MatchingDeclarationName:DatabaseMigrations.kt$UuidMigration : Migration</ID>
+    <ID>MatchingDeclarationName:ProfileScreen.kt$ProfileActions</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$ExposedDropdownMenu</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$Row</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$Text("${"%.1f".format(drink.abv)}% · ${drink.amount} ${drink.measurement}")</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$Text(if (uiState.favorited) stringResource(R.string.add_and_favorite) else stringResource(R.string.add), fontSize = 18.sp)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$Text(stringResource(R.string.favorites_quick_fill), fontSize = 16.sp, fontWeight = FontWeight.Medium)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$Text(stringResource(R.string.multiple_alcohol_sources), Modifier.padding(start = 8.dp), fontSize = 18.sp)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$Text(stringResource(R.string.recents_quick_fill), fontSize = 16.sp, fontWeight = FontWeight.Medium)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$color = if (uiState.favorited) StatusColors.LightRedColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$colors = ButtonDefaults.buttonColors(containerColor = if (uiState.favorited) StatusColors.LightRedColor else StatusColors.GreenColor)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal)</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$measurements = LocalContext.current.resources.getStringArray(R.array.volume_measurements)?.toList() ?: emptyList()</ID>
+    <ID>MaxLineLength:AddDrinkScreen.kt$private</ID>
+    <ID>MaxLineLength:BacInfoDialog.kt$BacInfoDialog$_currentDialog!!.findViewById&lt;TextView&gt;(R.id.text_bac_info_title).text = "BAC Level: " + String.format("%.3f", _bac)</ID>
+    <ID>MaxLineLength:BacInfoDialog.kt$BacInfoDialog$val toast = android.widget.Toast.makeText(ctx, "BAC after ${time.first} hours and ${time.second} minuets: $pointBac", android.widget.Toast.LENGTH_SHORT)</ID>
+    <ID>MaxLineLength:BacNotificationService.kt$BacNotificationService$(getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(Constants.CHANNEL.BAC.hashCode())</ID>
+    <ID>MaxLineLength:Converter.kt$Converter$return yearMonthDayTo8DigitString(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH))</ID>
+    <ID>MaxLineLength:DrinkDao.kt$DrinkDao$@Query("SELECT drinks.* FROM drinks, current_session_drinks WHERE drinks.id = current_session_drinks.drink_id ORDER BY current_session_drinks.position ASC")</ID>
+    <ID>MaxLineLength:DrinkDao.kt$DrinkDao$@Query("SELECT id FROM drinks WHERE name = :name AND abv = :abv AND amount = :amount AND measurement = :measurement LIMIT 1")</ID>
+    <ID>MaxLineLength:DrinkDao.kt$DrinkDao$@Query("UPDATE drinks SET name = :name, abv = :abv, amount = :amount, measurement = :measurement, recent = :recent WHERE id = :id")</ID>
+    <ID>MaxLineLength:HomeScreen.kt$Text(text = "Delete", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyLarge)</ID>
+    <ID>MaxLineLength:HomeViewModel.kt$HomeViewModel$_existingHeaders = _existingHeaders.map { if (it.date == existing.date) com.wit.jasonfagerberg.nightsout.models.LogHeader(logDate, current.bacValue, current.drinkingDuration) else it }.toMutableList()</ID>
+    <ID>MaxLineLength:HomeViewModel.kt$HomeViewModel$_existingHeaders.add(com.wit.jasonfagerberg.nightsout.models.LogHeader(logDate, current.bacValue, current.drinkingDuration))</ID>
+    <ID>MaxLineLength:HomeViewModel.kt$HomeViewModel.LogAction$UpdateExistingLog : LogAction</ID>
+    <ID>MaxLineLength:LightSimpleDialog.kt$LightSimpleDialog$dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ContextCompat.getColor(context, R.color.colorPrimaryDark))</ID>
+    <ID>MaxLineLength:LightSimpleDialog.kt$LightSimpleDialog$dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(ContextCompat.getColor(context, R.color.colorPrimaryDark))</ID>
+    <ID>MaxLineLength:LightSimpleDialog.kt$LightSimpleDialog$dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(context, R.color.colorPrimaryDark))</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$action = com.wit.jasonfagerberg.nightsout.constants.Constants.ACTION.UPDATE_NOTIFICATION</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$application</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$this@MainActivity</ID>
+    <ID>MaxLineLength:ManageDBActivity.kt$ManageDBActivity$@Suppress("DEPRECATION")</ID>
+    <ID>MaxLineLength:ManageDBActivity.kt$ManageDBActivity$val themeMode = runCatching { com.wit.jasonfagerberg.nightsout.settings.SettingsShim(this).getString(Constants.PREFERENCE.ACTIVE_THEME_MODE, "light") }.getOrDefault("light")</ID>
+    <ID>MaxLineLength:ManageDBScreen.kt$Row</ID>
+    <ID>MaxLineLength:ManageDBScreen.kt$Text(drink.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:ManageDBScreen.kt$if (searchQuery.isEmpty()) Text(stringResource(R.string.search), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:ManageDBScreen.kt$private</ID>
+    <ID>MaxLineLength:NightsOutRepository.kt$NightsOutRepository$suspend</ID>
+    <ID>MaxLineLength:NotificationHelper.kt$NotificationHelper$ContextCompat.checkSelfPermission(mContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED</ID>
+    <ID>MaxLineLength:NotificationHelper.kt$NotificationHelper$fun</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$FavoritesRow(favoritesSnapshot) { drink -&gt; _showRemoveDialog(ctx, acts, scope, drink, onFavoritesChanged) }</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$OutlinedTextField(value = state.weightText, onValueChange = vm::setWeightText, modifier = Modifier.weight(3f), singleLine = true)</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$Row</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$Text(text = ctx.getString(R.string.favorites), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), textAlign = TextAlign.Start)</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$androidx.compose.material3.Icon(painterResource(R.drawable.favorite_white_24dp), contentDescription = ctx.getString(R.string.add_favorite))</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$androidx.compose.material3.Icon(painterResource(R.drawable.favorite_white_24dp), contentDescription = ctx.getString(R.string.clear_favorites_list))</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).weight(1f).verticalScroll(rememberScrollState())</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$private</ID>
+    <ID>MaxLineLength:ProfileScreen.kt$style = androidx.compose.material3.MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)</ID>
+    <ID>MaxLineLength:ProfileViewModel.kt$ProfileViewModel$val sameWeight = try { weightText.toDoubleOrNull()?.let { Math.abs(it - currentWeight) &lt;= 0.01 } ?: true } catch (_: Exception) { true }</ID>
+    <ID>MaxLineLength:ProfileViewModel.kt$ProfileViewModel$viewModelScope.launch { settingsRepo.profileWeight.collect { w -&gt; _uiState.value = _uiState.value.copy(weightText = w.toString()) } }</ID>
+    <ID>MaxLineLength:ProfileViewModel.kt$ProfileViewModel$viewModelScope.launch { settingsRepo.profileWeightMeasurement.collect { m -&gt; if (m in listOf("kg", "lbs")) _uiState.value = _uiState.value.copy(weightMeasurement = m) } }</ID>
+    <ID>MaxLineLength:SettingsActivity.kt$SettingsActivity$val</ID>
+    <ID>MaxLineLength:SettingsKeysTest.kt$SettingsKeysTest$assertThat(SettingsKeys.DONT_SHOW_BAC_NOTIFICATION.name).isEqualTo(Constants.PREFERENCE.DONT_SHOW_BAC_NOTIFICATION)</ID>
+    <ID>MaxLineLength:SettingsKeysTest.kt$SettingsKeysTest$assertThat(SettingsKeys.IS_BAC_NOTIFICATION_STARTED.name).isEqualTo(Constants.PREFERENCE.IS_BAC_NOTIFICATION_STARTED)</ID>
+    <ID>MaxLineLength:SettingsKeysTest.kt$SettingsKeysTest$assertThat(SettingsKeys.PROFILE_WEIGHT_MEASUREMENT.name).isEqualTo(Constants.PREFERENCE.PROFILE_WEIGHT_MEASUREMENT)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$"This notification appears when the user sets either the start or end time to within 5 minuets of the current time. It is meant to allow the user to see their current BAC without having to open Nights Out."</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$BasicText("12 Hour Time: ${converter.timeToString(minutes, false)}", style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$BasicText("24 Hour Time: ${converter.timeToString(minutes, true)}", style = MaterialTheme.typography.bodyMedium)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$BasicText(sub, style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$BasicText(titleText, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$Icon(Icons.Filled.Info, "Information", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$Row</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$if (iconInfo) Icon(Icons.Filled.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$return if (use24h) "Current time: ${converter.timeToString(minutes, true)}" else "Current time: ${converter.timeToString(minutes, false)}"</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$val minutes = Constants.getCurrentTimeInMinuets() ?: System.currentTimeMillis().run { (this / 60000).toInt() % 1440 }</ID>
+    <ID>NewLineAtEndOfFile:BacNotificationService.kt$com.wit.jasonfagerberg.nightsout.notification.BacNotificationService.kt</ID>
+    <ID>NewLineAtEndOfFile:Constants.kt$com.wit.jasonfagerberg.nightsout.constants.Constants.kt</ID>
+    <ID>NewLineAtEndOfFile:Converter.kt$com.wit.jasonfagerberg.nightsout.utils.Converter.kt</ID>
+    <ID>NewLineAtEndOfFile:Drink.kt$com.wit.jasonfagerberg.nightsout.models.Drink.kt</ID>
+    <ID>NewLineAtEndOfFile:LightSimpleDialog.kt$com.wit.jasonfagerberg.nightsout.dialogs.LightSimpleDialog.kt</ID>
+    <ID>NewLineAtEndOfFile:LogHeader.kt$com.wit.jasonfagerberg.nightsout.models.LogHeader.kt</ID>
+    <ID>NewLineAtEndOfFile:NotificationHelper.kt$com.wit.jasonfagerberg.nightsout.notification.NotificationHelper.kt</ID>
+    <ID>NewLineAtEndOfFile:SimpleDialog.kt$com.wit.jasonfagerberg.nightsout.dialogs.SimpleDialog.kt</ID>
+    <ID>ReturnCount:AddDrinkViewModel.kt$AddDrinkViewModel$fun weightedAverageAbv(): Double</ID>
+    <ID>ReturnCount:AddDrinkViewModel.kt$AddDrinkViewModel$suspend fun submitDrink(): Boolean</ID>
+    <ID>ReturnCount:DatabaseAdoption.kt$DatabaseAdoption$private fun needsNormalization(db: SQLiteDatabase, table: String, pkColumn: String): Boolean</ID>
+    <ID>ReturnCount:ProfileViewModel.kt$ProfileViewModel$private suspend fun doSave(): SaveResult</ID>
+    <ID>SpreadOperator:AppModule.kt$(*UuidMigration.ALL)</ID>
+    <ID>SwallowedException:DatabaseMigrations.kt$UuidMigration$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DatabaseMigrations.kt$UuidMigration$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LogScreenHost.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ProfileViewModel.kt$ProfileViewModel$e: Exception</ID>
+    <ID>TooManyFunctions:AddDrinkViewModel.kt$AddDrinkViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:Converter.kt$Converter</ID>
+    <ID>TooManyFunctions:DatabaseMigrations.kt$UuidMigration : Migration</ID>
+    <ID>TooManyFunctions:DrinkDao.kt$DrinkDao</ID>
+    <ID>TooManyFunctions:HomeViewModel.kt$HomeViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:NightsOutActivity.kt$NightsOutActivity : AppCompatActivity</ID>
+    <ID>TooManyFunctions:NightsOutRepository.kt$NightsOutRepository</ID>
+    <ID>TooManyFunctions:ProfileScreen.kt$com.wit.jasonfagerberg.nightsout.profile.ProfileScreen.kt</ID>
+    <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository</ID>
+    <ID>UnusedParameter:AddDrinkScreen.kt$total: Int</ID>
+    <ID>UnusedParameter:HomeScreen.kt$onDismiss: () -&gt; Unit</ID>
+    <ID>UnusedParameter:SettingsScreen.kt$onProfileInitCheck: () -&gt; Boolean</ID>
+    <ID>WildcardImport:HomeScreen.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:HomeScreen.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:HomeScreen.kt$import androidx.compose.runtime.*</ID>
+    <ID>WildcardImport:MainActivity.kt$import androidx.compose.foundation.layout.*</ID>
+    <ID>WildcardImport:MainActivity.kt$import androidx.compose.material3.*</ID>
+    <ID>WildcardImport:NotificationHelper.kt$import android.app.*</ID>
+  </CurrentIssues>
+</SmellBaseline>
