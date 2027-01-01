@@ -1,5 +1,6 @@
 package com.wit.jasonfagerberg.nightsout.log.ui
 
+import android.database.SQLException
 import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,19 @@ private object KoinRepo : KoinComponent {
 
 private const val TAG = "LogNavScreen"
 
+private suspend fun loadLogHeaders(): List<LogHeader>? =
+    withContext(Dispatchers.IO) {
+        try {
+            KoinRepo.repository.pullLogHeaders().toList()
+        } catch (e: SQLException) {
+            Log.e(TAG, "Failed to load log headers", e)
+            null
+        } catch (e: IllegalStateException) {
+            Log.e(TAG, "Failed to load log headers", e)
+            null
+        }
+    }
+
 /** NavHost entry-point for the Log screen. Populates calendar headers and log items from repo. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,12 +62,11 @@ fun LogNavScreen(onBack: () -> Unit = {}) {
     var headerLoadError by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            try { headers = KoinRepo.repository.pullLogHeaders().toList() }
-            catch (e: Exception) {
-                Log.e(TAG, "Failed to load log headers", e)
-                headerLoadError = true
-            }
+        val loaded = loadLogHeaders()
+        if (loaded != null) {
+            headers = loaded
+        } else {
+            headerLoadError = true
         }
     }
 

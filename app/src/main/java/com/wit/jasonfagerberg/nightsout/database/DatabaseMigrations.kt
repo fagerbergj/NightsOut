@@ -32,16 +32,21 @@ class UuidMigration(startVersion: Int) : Migration(startVersion, Constants.DB_VE
         insertLogDrinks(connection, logDrinks)
     }
 
+    private fun isUuid(value: String): Boolean =
+        try {
+            UUID.fromString(value)
+            true
+        } catch (_: IllegalArgumentException) {
+            false
+        }
+
     private fun mapOldIdsToUUIDs(connection: SQLiteConnection): Map<Int, String> {
         val map = HashMap<Int, String>()
         connection.prepare("SELECT id FROM drinks").use { stmt ->
             while (stmt.step()) {
                 val id = stmt.getText(0)
-                try {
-                    UUID.fromString(id)
-                } catch (e: Exception) {
-                    map[id.toInt()] = UUID.randomUUID().toString()
-                }
+                val oldId = if (isUuid(id)) null else id.toIntOrNull()
+                if (oldId != null) map[oldId] = UUID.randomUUID().toString()
             }
         }
         return map
@@ -51,7 +56,7 @@ class UuidMigration(startVersion: Int) : Migration(startVersion, Constants.DB_VE
     private fun remap(id: String, oldIdToUuid: Map<Int, String>): String {
         return try {
             UUID.fromString(id).toString()
-        } catch (e: Exception) {
+        } catch (_: IllegalArgumentException) {
             id.toIntOrNull()?.let { oldIdToUuid[it] } ?: UUID.randomUUID().toString()
         }
     }
