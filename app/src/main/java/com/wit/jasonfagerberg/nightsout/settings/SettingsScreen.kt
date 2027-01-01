@@ -45,8 +45,7 @@ fun SettingsScreen(
     use24h: Boolean,
     onToggleBac: (Boolean) -> Unit,
     onToggleDarkMode: (Boolean) -> Unit,
-    onToggle24h: (Boolean) -> Unit,
-    onProfileInitCheck: () -> Boolean
+    onToggle24h: (Boolean) -> Unit
 ) {
     var showBacInfoDialog by remember { mutableStateOf(false) }
     var showTimeInfoDialog by remember { mutableStateOf(false) }

@@ -5,7 +5,6 @@
     <ID>ConstructorParameterNaming:NotificationHelper.kt$NotificationHelper$private val CHANNEL_ID: String</ID>
     <ID>CyclomaticComplexMethod:AddDrinkScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun AddDrinkScreen(viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel)</ID>
     <ID>CyclomaticComplexMethod:AddDrinkViewModel.kt$AddDrinkViewModel$suspend fun submitDrink(): Boolean</ID>
-    <ID>EmptyElseBlock:MainActivity.kt$MainActivity${}</ID>
     <ID>FunctionNaming:ProfileScreen.kt$private fun _showClearDialog(ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, onChanged: () -&gt; Unit)</ID>
     <ID>FunctionNaming:ProfileScreen.kt$private fun _showRemoveDialog( ctx: android.content.Context, acts: ProfileActions, scope: CoroutineScope, drink: Drink, onChanged: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:Theme.kt$fun ComposeShapes()</ID>
@@ -21,7 +20,7 @@
     <ID>LongParameterList:DrinkDao.kt$DrinkDao$(id: String, name: String, abv: Double, amount: Double, measurement: String, recent: Int)</ID>
     <ID>LongParameterList:HomeScreen.kt$( context: android.content.Context, initialHour: Int, initialMinute: Int, use24HourTime: Boolean, onTimeSet: (Int, Int) -&gt; Unit, onDismiss: () -&gt; Unit )</ID>
     <ID>LongParameterList:SettingsScreen.kt$( iconInfo: Boolean, titleText: String, subtitleText: String? = null, checked: Boolean, onCheckedChange: (Boolean) -&gt; Unit, infoOnClick: (() -&gt; Unit)? = null )</ID>
-    <ID>LongParameterList:SettingsScreen.kt$( showBac: Boolean, isDarkMode: Boolean, use24h: Boolean, onToggleBac: (Boolean) -&gt; Unit, onToggleDarkMode: (Boolean) -&gt; Unit, onToggle24h: (Boolean) -&gt; Unit, onProfileInitCheck: () -&gt; Boolean )</ID>
+    <ID>LongParameterList:SettingsScreen.kt$( showBac: Boolean, isDarkMode: Boolean, use24h: Boolean, onToggleBac: (Boolean) -&gt; Unit, onToggleDarkMode: (Boolean) -&gt; Unit, onToggle24h: (Boolean) -&gt; Unit )</ID>
     <ID>MagicNumber:AddDrinkScreen.kt$0xFF2196F3</ID>
     <ID>MagicNumber:AddDrinkScreen.kt$0xFFB0BEC5</ID>
     <ID>MagicNumber:AddDrinkViewModel.kt$AddDrinkViewModel$100.0</ID>
@@ -199,9 +198,6 @@
     <ID>TooManyFunctions:NightsOutRepository.kt$NightsOutRepository</ID>
     <ID>TooManyFunctions:ProfileScreen.kt$com.wit.jasonfagerberg.nightsout.profile.ProfileScreen.kt</ID>
     <ID>TooManyFunctions:SettingsRepository.kt$SettingsRepository</ID>
-    <ID>UnusedParameter:AddDrinkScreen.kt$total: Int</ID>
-    <ID>UnusedParameter:HomeScreen.kt$onDismiss: () -&gt; Unit</ID>
-    <ID>UnusedParameter:SettingsScreen.kt$onProfileInitCheck: () -&gt; Boolean</ID>
     <ID>WildcardImport:HomeScreen.kt$import androidx.compose.foundation.layout.*</ID>
     <ID>WildcardImport:HomeScreen.kt$import androidx.compose.material3.*</ID>
     <ID>WildcardImport:HomeScreen.kt$import androidx.compose.runtime.*</ID>

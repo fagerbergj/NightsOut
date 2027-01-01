@@ -41,7 +41,6 @@ class SettingsScreenTest {
                 onToggleBac = onToggleBac,
                 onToggleDarkMode = onToggleDarkMode,
                 onToggle24h = onToggle24h,
-                onProfileInitCheck = { true },
             )
         }
     }

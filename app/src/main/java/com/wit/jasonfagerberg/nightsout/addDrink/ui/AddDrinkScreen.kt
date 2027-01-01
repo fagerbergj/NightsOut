@@ -240,7 +240,7 @@ private val BlueGrayColor = Color(0xFFB0BEC5)
             // Complex mode: alcohol source list
             if (complexChecked && ingredientsList.isNotEmpty()) {
                 itemsIndexed(ingredientsList) { index, source ->
-                    AlcoholSourceCard(source, viewModel, index, ingredientsList.size)
+                    AlcoholSourceCard(source, viewModel, index)
                 }
             }
 
@@ -311,7 +311,11 @@ private fun RecentDrinkCard(drink: com.wit.jasonfagerberg.nightsout.models.Drink
 }
 
 @Composable
-private fun AlcoholSourceCard(source: com.wit.jasonfagerberg.nightsout.addDrink.AlcoholSource, viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel, index: Int, total: Int) {
+private fun AlcoholSourceCard(
+    source: com.wit.jasonfagerberg.nightsout.addDrink.AlcoholSource,
+    viewModel: com.wit.jasonfagerberg.nightsout.addDrink.AddDrinkViewModel,
+    index: Int
+) {
     var showConfirm by remember { mutableStateOf(false) }
 
     if (showConfirm) {
