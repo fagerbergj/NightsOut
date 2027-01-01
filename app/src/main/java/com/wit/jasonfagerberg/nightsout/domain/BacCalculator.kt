@@ -8,7 +8,9 @@ object BacCalculator {
     private const val ALCOHOL_OZ_TO_BAC = 5.14
     private const val R_MALE = 0.73
     private const val R_FEMALE = 0.66
-    private const val BAC_DECAY_PER_HOUR = 0.015
+    // Shared with the BAC info dialog's time-to-sober estimate.
+    const val BAC_DECAY_PER_HOUR = 0.015
+    const val SOBER_THRESHOLD = 0.04
     private const val MINUTES_IN_DAY = 1440
 
     class Drink(val volumeFluidOz: Double, val abvPercent: Double)

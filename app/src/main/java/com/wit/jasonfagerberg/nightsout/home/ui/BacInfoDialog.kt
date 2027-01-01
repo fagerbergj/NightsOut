@@ -14,11 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wit.jasonfagerberg.nightsout.R
+import com.wit.jasonfagerberg.nightsout.domain.BacCalculator
 import com.wit.jasonfagerberg.nightsout.utils.Converter
 import java.util.Locale
-
-private const val SOBER_THRESHOLD = 0.04
-private const val BAC_DECAY_PER_HOUR = 0.015
 
 @Composable
 fun BacInfoDialog(
@@ -32,7 +30,8 @@ fun BacInfoDialog(
     val duration = if (drinkingDuration.isFinite() && drinkingDuration >= 0.0) drinkingDuration else 0.0
     val standardDrinks =
         if (standardDrinksConsumed.isFinite() && standardDrinksConsumed >= 0.0) standardDrinksConsumed else 0.0
-    val hoursToSober = ((bac - SOBER_THRESHOLD) / BAC_DECAY_PER_HOUR).coerceAtLeast(0.0)
+    val hoursToSober =
+        ((bac - BacCalculator.SOBER_THRESHOLD) / BacCalculator.BAC_DECAY_PER_HOUR).coerceAtLeast(0.0)
 
     val converter = remember { Converter() }
     fun durationString(hours: Double): String {
