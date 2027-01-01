@@ -17,6 +17,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wit.jasonfagerberg.nightsout.R
@@ -33,7 +35,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -41,6 +43,7 @@ fun HomeScreen(
     isDarkMode: Boolean = false,
     onToggleTheme: ((Boolean) -> Unit)? = null,
     onAddDrinkClicked: () -> Unit,
+    onNavigateToProfile: () -> Unit = {},
     onDrinksLoadFailed: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -48,6 +51,7 @@ fun HomeScreen(
     val bacValue = uiState.bacValue
     val bacState = uiState.bacState
     val timeSettings = uiState.timeSettings
+    val isProfileConfigured = uiState.isProfileConfigured
 
     LaunchedEffect(uiState.loadError) {
         if (uiState.loadError) onDrinksLoadFailed()
@@ -183,7 +187,14 @@ fun HomeScreen(
 
         HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
 
-        BacReadout(bacState = bacState, bacValue = bacValue)
+        BacReadout(
+            bacState = bacState,
+            bacValue = bacValue,
+            drinkingDuration = uiState.drinkingDuration,
+            standardDrinksConsumed = uiState.standardDrinksConsumed,
+            isProfileConfigured = isProfileConfigured,
+            onNavigateToProfile = onNavigateToProfile
+        )
 
         Spacer(modifier = Modifier.height(8.dp))
     }
@@ -326,11 +337,37 @@ fun TimePickerDialogWrapper(
 }
 
 @Composable
+private fun UnconfiguredProfilePrompt(onNavigateToProfile: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.set_weight_prompt),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onNavigateToProfile) {
+            Text(stringResource(R.string.go_to_profile))
+        }
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
 fun BacReadout(
     bacState: BacState,
-    bacValue: Double
+    bacValue: Double,
+    drinkingDuration: Double = 0.0,
+    standardDrinksConsumed: Double = 0.0,
+    isProfileConfigured: Boolean = true,
+    onNavigateToProfile: () -> Unit = {}
 ) {
-    val formattedBac = "%.3f".format(bacValue)
+    var showBacInfo by remember { mutableStateOf(false) }
+    // A non-finite or negative BAC (unconfigured profile) always reads 0.00%.
+    val safeBac = if (bacValue.isFinite() && bacValue >= 0.0) bacValue else 0.0
+    val formattedBac = String.format(Locale.US, "%.2f%%", safeBac)
     val statusText = when (bacState) {
         BacState.Dead -> "Dead"
         BacState.InDanger -> "In Danger"
@@ -339,27 +376,45 @@ fun BacReadout(
         BacState.Tipsy -> "Tipsy"
         BacState.Sober -> "Sober"
     }
-
     val bacColor = bacState.semanticColor(LocalNightsOutColors.current)
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = formattedBac,
-                fontSize = 60.sp,
-                fontWeight = FontWeight.Bold,
-                color = bacColor
-            )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        NightsOutCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = formattedBac,
+                    fontSize = 48.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = bacColor,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = statusText,
+                    fontSize = 18.sp,
+                    color = bacColor
+                )
+                IconButton(onClick = { showBacInfo = true }) {
+                    Icon(
+                        imageVector = Icons.Filled.Info,
+                        contentDescription = stringResource(R.string.bac_info)
+                    )
+                }
+            }
         }
-        Text(
-            text = statusText,
-            fontSize = 18.sp,
-            color = bacColor,
-            modifier = Modifier.padding(start = 16.dp)
+        if (!isProfileConfigured) {
+            UnconfiguredProfilePrompt(onNavigateToProfile = onNavigateToProfile)
+        }
+    }
+
+    if (showBacInfo) {
+        BacInfoDialog(
+            bacValue = safeBac,
+            drinkingDuration = drinkingDuration,
+            standardDrinksConsumed = standardDrinksConsumed,
+            onDismiss = { showBacInfo = false }
         )
     }
 }

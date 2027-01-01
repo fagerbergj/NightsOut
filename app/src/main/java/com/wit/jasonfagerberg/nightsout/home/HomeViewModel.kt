@@ -12,6 +12,7 @@ import com.wit.jasonfagerberg.nightsout.database.NightsOutRepository
 import com.wit.jasonfagerberg.nightsout.dialogs.SimpleDialog
 import com.wit.jasonfagerberg.nightsout.domain.BacCalculator
 import com.wit.jasonfagerberg.nightsout.models.Drink
+import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
 import com.wit.jasonfagerberg.nightsout.utils.Converter
  import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,20 +43,26 @@ data class HomeUiState(
     val timeSettings: TimeSettings = TimeSettings(-1, -1, false),
     val standardDrinksConsumed: Double = 0.0,
     val drinkingDuration: Double = 0.0,
+    // true once a saved profile has a usable weight; drives the Home setup prompt
+    val isProfileConfigured: Boolean = false,
     // set once if the initial repository load throws; surfaced as a toast, never cleared back
     val loadError: Boolean = false
 )
 
 class HomeViewModel(
-    private val repository: NightsOutRepository
+    private val repository: NightsOutRepository,
+    private val settingsRepo: SettingsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState
 
-    val sex: MutableStateFlow<Boolean> = MutableStateFlow(true)
-    val weight: MutableStateFlow<Double> = MutableStateFlow(0.0)
-    val weightMeasurement: MutableStateFlow<String> = MutableStateFlow("lbs")
+    // Mirrors the saved profile; an unconfigured profile keeps weight 0.0,
+    // which BacCalculator maps to 0.0 instead of NaN.
+    private var profileSex: Boolean = true
+    private var profileWeight: Double = 0.0
+    private var profileWeightMeasurement: String = "lbs"
+    private var profileInit: Boolean = false
 
     private val _initialLoadComplete = MutableStateFlow(false)
     val initialLoadComplete: StateFlow<Boolean> = _initialLoadComplete
@@ -71,6 +78,32 @@ class HomeViewModel(
                 _initialLoadComplete.value = true
             }
         }
+        viewModelScope.launch {
+            settingsRepo.profileSex.collect { profileSex = it; refreshBac() }
+        }
+        viewModelScope.launch {
+            settingsRepo.profileWeight.collect { profileWeight = it.toDouble(); refreshBac() }
+        }
+        viewModelScope.launch {
+            settingsRepo.profileWeightMeasurement.collect { profileWeightMeasurement = it; refreshBac() }
+        }
+        viewModelScope.launch {
+            settingsRepo.profileInit.collect { profileInit = it; refreshBac() }
+        }
+    }
+
+    // Recompute BAC from the current drinks after a profile emission; collectors
+    // only touch the BAC fields, never drinks or time settings.
+    private fun refreshBac() {
+        val current = _uiState.value
+        val newBac = calculateBACInternal(current.drinks)
+        _uiState.value = current.copy(
+            bacValue = newBac,
+            bacState = determineBacState(newBac),
+            standardDrinksConsumed = calcStandardDrinks(current.drinks),
+            drinkingDuration = calcDuration(),
+            isProfileConfigured = profileInit && profileWeight > 0.0
+        )
     }
 
     // shared by init (repository load) and addCurrentSessionDrinks (manual refresh) - one emit, not one per drink
@@ -93,7 +126,9 @@ class HomeViewModel(
             _uiState.value = current.copy(
                 drinks = newDrinks,
                 bacValue = newBac,
-                bacState = determineBacState(newBac)
+                bacState = determineBacState(newBac),
+                standardDrinksConsumed = calcStandardDrinks(newDrinks),
+                drinkingDuration = calcDuration()
             )
         }
     }
@@ -108,7 +143,9 @@ class HomeViewModel(
             _uiState.value = current.copy(
                 drinks = newDrinks,
                 bacValue = newBac,
-                bacState = determineBacState(newBac)
+                bacState = determineBacState(newBac),
+                standardDrinksConsumed = calcStandardDrinks(newDrinks),
+                drinkingDuration = calcDuration()
             )
         }
     }
@@ -124,21 +161,9 @@ class HomeViewModel(
             _uiState.value = current.copy(
                 timeSettings = TimeSettings(startTimeMin, endTimeMin, use24HourTime),
                 bacValue = newBac,
-                bacState = determineBacState(newBac)
-            )
-        }
-    }
-
-    fun updateProfile(sex: Boolean, weight: Double, weightMeasurement: String) {
-        viewModelScope.launch {
-            this@HomeViewModel.sex.value = sex
-            this@HomeViewModel.weight.value = weight
-            this@HomeViewModel.weightMeasurement.value = weightMeasurement
-            val current = _uiState.value
-            val newBac = calculateBACInternal(current.drinks)
-            _uiState.value = current.copy(
-                bacValue = newBac,
-                bacState = determineBacState(newBac)
+                bacState = determineBacState(newBac),
+                standardDrinksConsumed = calcStandardDrinks(current.drinks),
+                drinkingDuration = BacCalculator.hoursElapsed(startTimeMin, endTimeMin)
             )
         }
     }
@@ -164,7 +189,8 @@ class HomeViewModel(
             _uiState.value = HomeUiState(
                 drinks = emptyList(),
                 bacValue = 0.0,
-                bacState = BacState.Sober
+                bacState = BacState.Sober,
+                isProfileConfigured = _uiState.value.isProfileConfigured
             )
         }
     }
@@ -263,15 +289,16 @@ class HomeViewModel(
         val bacDrinks = drinks.map {
             BacCalculator.Drink(converter.drinkVolumeToFluidOz(it.amount, it.measurement), it.abv)
         }
-        val weightInLbs = converter.weightToLbs(weight.value, weightMeasurement.value)
+        val weightInLbs = converter.weightToLbs(profileWeight, profileWeightMeasurement)
         return BacCalculator.calculate(
-            bacDrinks, weightInLbs, sex.value,
+            bacDrinks, weightInLbs, profileSex,
             _uiState.value.timeSettings.startTimeMin,
             _uiState.value.timeSettings.endTimeMin
         )
     }
 
     private fun determineBacState(bac: Double): BacState {
+        if (!bac.isFinite() || bac < 0.0) return BacState.Sober
         return when {
             bac >= 0.4 -> BacState.Dead
             bac >= 0.2 -> BacState.InDanger

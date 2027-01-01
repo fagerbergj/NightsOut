@@ -82,6 +82,25 @@
     <string name="drink_log">Drink Log</string>
     <string name="toggle_theme">Toggle theme</string>
     <string name="back">Back</string>
+    <string name="profile_setup_title">Set up your profile</string>
+    <string name="profile_setup_body">BAC needs your weight and sex. Enter them below — the form is ready now.</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_system">System</string>
+    <string name="weight_lb">lb</string>
+    <string name="weight_kg">kg</string>
+    <string name="bac_notification">BAC notification</string>
+    <string name="bac_notification_subtitle">Show current BAC in the notification tray</string>
+    <string name="manage_favorites_recents">Manage favorites and recents</string>
+    <string name="manage_favorites_recents_subtitle">Edit quick-fill lists</string>
+    <string name="remove_favorite_confirm">Remove %1$s from favorites?</string>
+    <string name="bac_info">BAC information</string>
+    <string name="bac_info_title">BAC information</string>
+    <string name="bac_info_body">An estimate based on your drinks, weight, and drinking window.</string>
+    <string name="sex_hint">Choose one to calculate BAC.</string>
+    <string name="set_weight_prompt">Set your weight for accurate BAC.</string>
+    <string name="go_to_profile">Go to Profile</string>
     <string-array name="volume_measurements">
         <item>ml</item>
         <item>oz</item>
