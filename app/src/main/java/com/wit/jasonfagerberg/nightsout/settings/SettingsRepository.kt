@@ -38,8 +38,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     val profileWeight: Flow<Float> = read(SettingsKeys.PROFILE_WEIGHT, 0f)
     val profileWeightMeasurement: Flow<String> = read(SettingsKeys.PROFILE_WEIGHT_MEASUREMENT, "")
     val use24HourTime: Flow<Boolean> = read(SettingsKeys.USE_24_HOUR_TIME, false)
-    val startTimeMin: Flow<Int> = read(SettingsKeys.START_TIME, 0)
-    val endTimeMin: Flow<Int> = read(SettingsKeys.END_TIME, 0)
+    // -1 is the UNSET sentinel (SessionTimeFormatting.UNSET): a stored
+    // default of 0 would masquerade as a real midnight pick on fresh installs
+    val startTimeMin: Flow<Int> = read(SettingsKeys.START_TIME, -1)
+    val endTimeMin: Flow<Int> = read(SettingsKeys.END_TIME, -1)
     val isBacNotificationStarted: Flow<Boolean> = read(SettingsKeys.IS_BAC_NOTIFICATION_STARTED, false)
 
     suspend fun setProfileInit(value: Boolean) = write(SettingsKeys.PROFILE_INIT, value)

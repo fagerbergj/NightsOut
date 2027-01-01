@@ -77,15 +77,29 @@ class CurrentSessionPersistenceTest {
     fun `replaceCurrentSessionDrink preserves position and count`() = runBlocking {
         repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
         repository.addDrinkToCurrentSession(drink("Wine", 12.0, amount = 5.0), addToSession = true)
-        val beerId = repository.pullCurrentSessionDrinks()[0].id
 
-        repository.replaceCurrentSessionDrink(beerId, drink("Beer", 6.0), position = 0)
+        repository.replaceCurrentSessionDrink(drink("Beer", 6.0), position = 0)
 
         val session = repository.pullCurrentSessionDrinks()
         assertEquals(2, session.size)
         assertEquals("Beer", session[0].name)
         assertEquals(6.0, session[0].abv, 0.0)
         assertEquals("Wine", session[1].name)
+    }
+
+    @Test
+    fun `editing the second of two identical drinks keeps both servings`() = runBlocking {
+        // both Beers resolve to one drink id; replacing by drink_id would
+        // delete both session rows and lose the first serving
+        repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
+        repository.addDrinkToCurrentSession(drink("Beer", 5.0), addToSession = true)
+
+        repository.replaceCurrentSessionDrink(drink("Beer", 6.0), position = 1)
+
+        val session = repository.pullCurrentSessionDrinks()
+        assertEquals(2, session.size)
+        assertEquals(5.0, session[0].abv, 0.0)
+        assertEquals(6.0, session[1].abv, 0.0)
     }
 
     @Test

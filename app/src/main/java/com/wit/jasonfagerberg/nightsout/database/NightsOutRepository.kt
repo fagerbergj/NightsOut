@@ -136,12 +136,11 @@ class NightsOutRepository(
     }
 
     /**
-     * Replaces the session row for [oldId] with [newDrink] at the same
-     * [position], in one transaction. Used when editing a tonight's drink
-     * instead of appending a duplicate. [newDrink] is mutated to carry the
-     * resolved id.
+     * Replaces the session row at [position] with [newDrink], in one
+     * transaction. Used when editing a tonight's drink instead of appending
+     * a duplicate. [newDrink] is mutated to carry the resolved id.
      */
-    suspend fun replaceCurrentSessionDrink(oldId: UUID, newDrink: Drink, position: Int) = dbMutex.withLock {
+    suspend fun replaceCurrentSessionDrink(newDrink: Drink, position: Int) = dbMutex.withLock {
         db.withTransaction {
             val resolvedId = resolveDrinkIdUnlocked(newDrink)
             newDrink.id = resolvedId
@@ -149,10 +148,13 @@ class NightsOutRepository(
             drinkDao.updateSuggestionStatus(resolvedId.toString(), 0)
             drinkDao.setRecentByName(newDrink.name, 0)
             drinkDao.setRecentById(resolvedId.toString(), 1)
-            // drop any pre-existing session row for the old drink and for the
-            // resolved drink, then re-insert exactly once at [position]
-            drinkDao.deleteCurrentSessionByDrinkId(oldId.toString())
-            drinkDao.deleteCurrentSessionByDrinkId(resolvedId.toString())
+            // Delete only the row at [position]: identical drinks share one
+            // resolved drink id, so deleting by drink_id would remove every
+            // serving of that drink. Re-insert the resolved drink at the
+            // same position; other rows keep theirs.
+            if (position in 0 until drinkDao.currentSessionCount()) {
+                drinkDao.deleteCurrentSessionAt(position)
+            }
             val insertAt = position.coerceIn(0, drinkDao.currentSessionCount())
             drinkDao.insertCurrentSession(resolvedId.toString(), insertAt)
             if (newDrink.favorited) insertFavoriteIfAbsentUnlocked(newDrink.name, resolvedId)

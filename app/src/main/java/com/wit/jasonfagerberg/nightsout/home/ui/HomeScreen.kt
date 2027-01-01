@@ -222,7 +222,9 @@ fun HomeScreen(
                     }
                 }
             } else {
-                itemsIndexed(drinks, key = { _, drink -> drink.id }) { index, drink ->
+                // key by position, not drink.id: identical drinks share one
+                // resolved id and LazyColumn requires unique keys
+                itemsIndexed(drinks, key = { index, _ -> index }) { index, drink ->
                     DrinkListItem(
                         drink = drink,
                         onDelete = { viewModel.deleteDrinkAt(index) },

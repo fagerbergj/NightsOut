@@ -61,6 +61,10 @@ class AddDrinkViewModel(
     var onNavigateBack: (() -> Unit)? = null
 
     fun navigateBack() {
+        // abandoning the form must not leave a stale edit target behind:
+        // the next submit would otherwise replace the edited drink instead
+        // of appending a new one
+        clearEditState()
         onNavigateBack?.invoke()
     }
 
@@ -287,7 +291,7 @@ class AddDrinkViewModel(
 
         val editId = editingDrinkId
         if (editId != null) {
-            repository.replaceCurrentSessionDrink(editId, drink, editingPosition)
+            repository.replaceCurrentSessionDrink(drink, editingPosition)
             clearEditState()
         } else {
             repository.addDrinkToCurrentSession(drink, addToSession = canUnfavorite)
