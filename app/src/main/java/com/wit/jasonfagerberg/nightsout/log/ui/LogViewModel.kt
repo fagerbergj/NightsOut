@@ -23,7 +23,10 @@ data class LogUiState(
     val headers: List<LogHeader> = emptyList(),
     val drinks: List<Drink> = emptyList(),
     val isLoading: Boolean = false,
-    val loadError: Boolean = false
+    // Header load failure: the whole Log screen is unusable, so this is global.
+    val loadError: Boolean = false,
+    // Drinks-only failure for the selected day: scoped to the list area, with retry.
+    val drinksLoadError: Boolean = false
 ) {
     /** Header for the selected day, or null when nothing was logged that day. */
     val selectedHeader: LogHeader?
@@ -47,18 +50,30 @@ class LogViewModel(
 
     /** Selects a day and loads its drinks; the displayed month follows the selection. */
     fun selectDate(date: Int) {
-        if (date == _uiState.value.selectedDate) return
         val parts = LogDateKeys.parse(date)
+        if (date == _uiState.value.selectedDate) {
+            // Already selected (e.g. tapped as an adjacent-month cell): only
+            // sync the displayed month, do not reload the drinks.
+            _uiState.update { it.copy(viewYear = parts.year, viewMonthZeroBased = parts.monthZeroBased) }
+            return
+        }
         _uiState.update {
             it.copy(
                 selectedDate = date,
                 viewYear = parts.year,
                 viewMonthZeroBased = parts.monthZeroBased,
                 drinks = emptyList(),
-                isLoading = true
+                isLoading = true,
+                drinksLoadError = false
             )
         }
         loadDrinks(date)
+    }
+
+    /** Retries loading the selected day's drinks after a scoped drink-load failure. */
+    fun retryLoadDrinks() {
+        _uiState.update { it.copy(drinksLoadError = false, isLoading = true) }
+        loadDrinks(_uiState.value.selectedDate)
     }
 
     /** Moves the selection by [delta] days, syncing the displayed month on rollover. */
@@ -99,17 +114,17 @@ class LogViewModel(
                 val drinks = repository.getLoggedDrinks(date)
                 // A newer selection may have superseded this load; never overwrite it.
                 if (_uiState.value.selectedDate == date) {
-                    _uiState.update { it.copy(drinks = drinks, isLoading = false, loadError = false) }
+                    _uiState.update { it.copy(drinks = drinks, isLoading = false, drinksLoadError = false) }
                 }
             } catch (e: SQLException) {
                 Log.e(TAG, "Failed to load drinks for $date", e)
                 if (_uiState.value.selectedDate == date) {
-                    _uiState.update { it.copy(isLoading = false, loadError = true) }
+                    _uiState.update { it.copy(isLoading = false, drinksLoadError = true) }
                 }
             } catch (e: IllegalStateException) {
                 Log.e(TAG, "Failed to load drinks for $date", e)
                 if (_uiState.value.selectedDate == date) {
-                    _uiState.update { it.copy(isLoading = false, loadError = true) }
+                    _uiState.update { it.copy(isLoading = false, drinksLoadError = true) }
                 }
             }
         }

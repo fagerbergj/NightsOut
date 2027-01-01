@@ -1,6 +1,8 @@
 package com.wit.jasonfagerberg.nightsout.log
 
+import java.text.DateFormatSymbols
 import java.util.Calendar
+import java.util.Locale
 
 /**
  * Date keys used by the log tables.
@@ -84,6 +86,14 @@ object LogDateKeys {
     }
 
     @Suppress("MagicNumber")
+    /**
+     * English-or-locale weekday name for [date], e.g. `"Friday"`.
+     * `DateFormatSymbols.weekdays` is indexed by `Calendar.DAY_OF_WEEK`
+     * (Sunday = 1 through Saturday = 7), not by a zero-based index.
+     */
+    fun weekdayName(date: Int, locale: Locale = Locale.getDefault()): String =
+        DateFormatSymbols(locale).weekdays[toCalendar(date).get(Calendar.DAY_OF_WEEK)]
+
     fun daysInMonth(year: Int, monthZeroBased: Int): Int {
         require(monthZeroBased in Calendar.JANUARY..Calendar.DECEMBER) {
             "monthZeroBased must be in 0..11 (Calendar.MONTH), was $monthZeroBased"

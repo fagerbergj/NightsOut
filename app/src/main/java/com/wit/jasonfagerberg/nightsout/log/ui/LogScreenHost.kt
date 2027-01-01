@@ -54,7 +54,8 @@ fun LogNavScreen(
                     todayDate = todayDate,
                     onDaySelected = viewModel::selectDate,
                     onMoveDay = viewModel::moveDay,
-                    onShiftMonth = viewModel::shiftViewMonth
+                    onShiftMonth = viewModel::shiftViewMonth,
+                    onRetryLoadDrinks = viewModel::retryLoadDrinks
                 )
             }
         }

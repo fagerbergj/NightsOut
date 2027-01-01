@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +41,6 @@ import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.log.LogDateKeys
 import com.wit.jasonfagerberg.nightsout.models.LogHeader
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
-import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.Locale
 
@@ -49,13 +49,14 @@ private val WEEKDAY_LABELS = listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")
 private const val DAYS_PER_WEEK = 7
 
 @Composable
-@Suppress("LongMethod")
+@Suppress("LongMethod", "LongParameterList")
 fun LogCalendarScreen(
     uiState: LogUiState,
     todayDate: Int,
     onDaySelected: (Int) -> Unit,
     onMoveDay: (Int) -> Unit,
-    onShiftMonth: (Int) -> Unit
+    onShiftMonth: (Int) -> Unit,
+    onRetryLoadDrinks: () -> Unit
 ) {
     val header = uiState.selectedHeader
     Column(
@@ -134,6 +135,24 @@ fun LogCalendarScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
+                }
+
+                uiState.drinksLoadError -> Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.log_drinks_load_failed),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    TextButton(onClick = onRetryLoadDrinks) {
+                        Text(text = stringResource(R.string.retry))
+                    }
                 }
 
                 uiState.drinks.isEmpty() -> Box(
@@ -340,8 +359,5 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
     }
 }
 
-private fun selectedDayLabel(date: Int): String {
-    val calendar = LogDateKeys.toCalendar(date)
-    val weekday = DateFormatSymbols(Locale.getDefault()).weekdays[calendar.get(Calendar.DAY_OF_WEEK) - 1]
-    return "$weekday, ${LogHeader(date).dateString}"
-}
+private fun selectedDayLabel(date: Int): String =
+    "${LogDateKeys.weekdayName(date)}, ${LogHeader(date).dateString}"

@@ -31,6 +31,8 @@
     <string name="log_stat_drinks">Drinks</string>
     <string name="log_stat_peak_bac">Peak BAC</string>
     <string name="log_stat_duration">Duration</string>
+    <string name="log_drinks_load_failed">Couldn\'t Load Drinks</string>
+    <string name="retry">Retry</string>
     <string name="log_previous_month">Previous month</string>
     <string name="log_next_month">Next month</string>
     <string name="log_previous_day">Previous day</string>

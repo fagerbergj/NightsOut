@@ -4,6 +4,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 import java.util.Calendar
 import java.util.GregorianCalendar
+import java.util.Locale
 
 class LogDateKeysTest {
 
@@ -45,6 +46,14 @@ class LogDateKeysTest {
             .isEqualTo(2026 to Calendar.DECEMBER)
         assertThat(LogDateKeys.shiftMonth(2027, Calendar.JANUARY, 12))
             .isEqualTo(2028 to Calendar.JANUARY)
+    }
+
+    @Test
+    fun `weekdayName indexes DateFormatSymbols by DAY_OF_WEEK`() {
+        // January 1, 2027 is a Friday; January 3 is Sunday, January 4 is Monday.
+        assertThat(LogDateKeys.weekdayName(20270001, Locale.US)).isEqualTo("Friday")
+        assertThat(LogDateKeys.weekdayName(20270003, Locale.US)).isEqualTo("Sunday")
+        assertThat(LogDateKeys.weekdayName(20270004, Locale.US)).isEqualTo("Monday")
     }
 
     @Test
