@@ -52,7 +52,7 @@ fun HomeScreen(
     onToggleTheme: ((Boolean) -> Unit)? = null,
     onAddDrinkClicked: () -> Unit,
     onEditDrink: (Int, Drink) -> Unit = { _, _ -> },
-    onProfileClicked: () -> Unit = {},
+    onNavigateToProfile: () -> Unit = {},
     onDrinksLoadFailed: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -139,7 +139,7 @@ fun HomeScreen(
                 )
             }
 
-            if (!uiState.profileWeightSet) {
+            if (!uiState.isProfileConfigured) {
                 item {
                     NightsOutCard(
                         modifier = Modifier.fillMaxWidth()
@@ -155,7 +155,7 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)
                             )
-                            TextButton(onClick = onProfileClicked) {
+                            TextButton(onClick = onNavigateToProfile) {
                                 Text(stringResource(R.string.set_up))
                             }
                         }
@@ -244,9 +244,8 @@ fun HomeScreen(
     if (showBacInfo) {
         BacInfoDialog(
             bacValue = uiState.bacValue,
-            sessionDurationText = uiState.sessionDurationText,
+            drinkingDuration = uiState.drinkingDuration,
             standardDrinksConsumed = uiState.standardDrinksConsumed,
-            estimatedSoberText = uiState.estimatedSoberText,
             onDismiss = { showBacInfo = false }
         )
     }
@@ -259,12 +258,14 @@ private fun BacHeroCard(
     estimatedSoberText: String?,
     onInfoClicked: () -> Unit
 ) {
+    // A non-finite or negative BAC (unconfigured profile) always reads 0.000%.
+    val safeBac = if (bacValue.isFinite() && bacValue >= 0.0) bacValue else 0.0
     val bacColor = bacState.semanticColor(LocalNightsOutColors.current)
     NightsOutCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "%.3f%%".format(Locale.US, bacValue),
+                    text = "%.3f%%".format(Locale.US, safeBac),
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
                     color = bacColor,
@@ -282,12 +283,12 @@ private fun BacHeroCard(
                     )
                 }
                 IconButton(onClick = onInfoClicked) {
-                    Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.info))
+                    Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.bac_info))
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
             LinearProgressIndicator(
-                progress = (bacValue / 0.08).coerceIn(0.0, 1.0).toFloat(),
+                progress = (safeBac / 0.08).coerceIn(0.0, 1.0).toFloat(),
                 modifier = Modifier.fillMaxWidth(),
                 color = bacColor
             )
@@ -348,38 +349,6 @@ private fun SessionTimeChip(
             )
         }
     }
-}
-
-@Composable
-private fun BacInfoDialog(
-    bacValue: Double,
-    sessionDurationText: String?,
-    standardDrinksConsumed: Double,
-    estimatedSoberText: String?,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.bac_level)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("BAC: %.3f%%".format(Locale.US, bacValue))
-                if (sessionDurationText != null) {
-                    Text(stringResource(R.string.drinking_duration) + sessionDurationText)
-                }
-                Text(
-                    stringResource(R.string.standard_drinks_consumed) +
-                        "%.2f".format(Locale.US, standardDrinksConsumed)
-                )
-                if (estimatedSoberText != null) {
-                    Text(stringResource(R.string.estimated_sober, estimatedSoberText))
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
-        }
-    )
 }
 
 @Composable

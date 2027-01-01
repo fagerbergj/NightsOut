@@ -15,6 +15,7 @@ class SettingsKeysTest {
         assertThat(SettingsKeys.DONT_SHOW_BAC_NOTIFICATION.name).isEqualTo(Constants.PREFERENCE.DONT_SHOW_BAC_NOTIFICATION)
         assertThat(SettingsKeys.SHOW_BAC_NOTIFICATION.name).isEqualTo(Constants.PREFERENCE.SHOW_BAC_NOTIFICATION)
         assertThat(SettingsKeys.ACTIVE_THEME.name).isEqualTo(Constants.PREFERENCE.ACTIVE_THEME)
+        assertThat(SettingsKeys.ACTIVE_THEME_MODE.name).isEqualTo(Constants.PREFERENCE.ACTIVE_THEME_MODE)
         assertThat(SettingsKeys.PROFILE_SEX.name).isEqualTo(Constants.PREFERENCE.PROFILE_SEX)
         assertThat(SettingsKeys.PROFILE_WEIGHT.name).isEqualTo(Constants.PREFERENCE.PROFILE_WEIGHT)
         assertThat(SettingsKeys.PROFILE_WEIGHT_MEASUREMENT.name).isEqualTo(Constants.PREFERENCE.PROFILE_WEIGHT_MEASUREMENT)

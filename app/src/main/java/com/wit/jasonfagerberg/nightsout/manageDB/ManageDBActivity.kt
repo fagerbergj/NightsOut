@@ -2,6 +2,7 @@ package com.wit.jasonfagerberg.nightsout.manageDB
 
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -12,7 +13,8 @@ import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBScreen
 import com.wit.jasonfagerberg.nightsout.manageDB.ui.ManageDBViewModel
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
-import com.wit.jasonfagerberg.nightsout.settings.activeThemeIsDark
+import com.wit.jasonfagerberg.nightsout.settings.isDarkForMode
+import com.wit.jasonfagerberg.nightsout.settings.themeModeFromStored
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTheme
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -27,8 +29,13 @@ class ManageDBActivity : NightsOutActivity() {
         super.onCreate(savedInstanceState)
         setContentView(ComposeView(this).apply {
             setContent {
-                val activeTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
-                NightsOutTheme(darkMode = activeThemeIsDark(activeTheme)) {
+                val storedMode by settingsRepo.activeThemeMode.collectAsStateWithLifecycle("")
+                val legacyTheme by settingsRepo.activeTheme.collectAsStateWithLifecycle(R.style.AppTheme)
+                val darkMode = isDarkForMode(
+                    themeModeFromStored(storedMode, legacyTheme),
+                    isSystemInDarkTheme()
+                )
+                NightsOutTheme(darkMode = darkMode) {
                     ManageDBScreen(viewModel, ::onBack, ::onDeleteConfirmed)
                 }
             }

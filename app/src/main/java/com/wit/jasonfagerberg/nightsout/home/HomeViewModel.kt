@@ -14,7 +14,7 @@ import com.wit.jasonfagerberg.nightsout.domain.BacCalculator
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.settings.SettingsRepository
 import com.wit.jasonfagerberg.nightsout.utils.Converter
- import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -45,7 +45,8 @@ data class HomeUiState(
     val drinkingDuration: Double = 0.0,
     val sessionDurationText: String? = null,
     val estimatedSoberText: String? = null,
-    val profileWeightSet: Boolean = false,
+    // true once a saved profile has a usable weight; drives the Home setup prompt
+    val isProfileConfigured: Boolean = false,
     // set once if the initial repository load throws; surfaced as a toast, never cleared back
     val loadError: Boolean = false
 )
@@ -58,14 +59,15 @@ class HomeViewModel(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState
 
-    val sex: MutableStateFlow<Boolean> = MutableStateFlow(true)
-    val weight: MutableStateFlow<Double> = MutableStateFlow(0.0)
-    val weightMeasurement: MutableStateFlow<String> = MutableStateFlow("lbs")
+    // Mirrors the saved profile; an unconfigured profile keeps weight 0.0,
+    // which BacCalculator maps to 0.0 instead of NaN.
+    private var profileSex: Boolean = true
+    private var profileWeight: Double = 0.0
+    private var profileWeightMeasurement: String = "lbs"
+    private var profileInit: Boolean = false
 
     private val _initialLoadComplete = MutableStateFlow(false)
     val initialLoadComplete: StateFlow<Boolean> = _initialLoadComplete
-
-    private var profileInitValue: Boolean = false
 
     init {
         refreshCurrentSession()
@@ -82,27 +84,27 @@ class HomeViewModel(
         }
         viewModelScope.launch {
             settingsRepository.profileSex.collect { v ->
-                sex.value = v
+                profileSex = v
                 _uiState.value = enriched(_uiState.value)
             }
         }
         viewModelScope.launch {
             settingsRepository.profileWeight.collect { v ->
-                weight.value = v.toDouble()
+                profileWeight = v.toDouble()
                 _uiState.value = enriched(_uiState.value)
             }
         }
         viewModelScope.launch {
             settingsRepository.profileWeightMeasurement.collect { v ->
                 if (v in listOf("kg", "lbs")) {
-                    weightMeasurement.value = v
+                    profileWeightMeasurement = v
                     _uiState.value = enriched(_uiState.value)
                 }
             }
         }
         viewModelScope.launch {
             settingsRepository.profileInit.collect { v ->
-                profileInitValue = v
+                profileInit = v
                 _uiState.value = enriched(_uiState.value)
             }
         }
@@ -154,7 +156,7 @@ class HomeViewModel(
             estimatedSoberText = soberMin?.let {
                 SessionTimeFormatting.formatClockTime(it, state.timeSettings.use24HourTime)
             },
-            profileWeightSet = profileInitValue && weight.value > 0.0
+            isProfileConfigured = profileInit && profileWeight > 0.0
         )
     }
 
@@ -191,9 +193,9 @@ class HomeViewModel(
 
     fun updateProfile(sex: Boolean, weight: Double, weightMeasurement: String) {
         viewModelScope.launch {
-            this@HomeViewModel.sex.value = sex
-            this@HomeViewModel.weight.value = weight
-            this@HomeViewModel.weightMeasurement.value = weightMeasurement
+            profileSex = sex
+            profileWeight = weight
+            profileWeightMeasurement = weightMeasurement
             _uiState.value = enriched(_uiState.value)
         }
     }
@@ -209,11 +211,7 @@ class HomeViewModel(
     fun clearSession() {
         viewModelScope.launch {
             repository.clearCurrentSession()
-            _uiState.value = HomeUiState(
-                drinks = emptyList(),
-                bacValue = 0.0,
-                bacState = BacState.Sober
-            )
+            _uiState.value = enriched(_uiState.value.copy(drinks = emptyList()))
         }
     }
 
@@ -251,7 +249,7 @@ class HomeViewModel(
     )
     fun getStandardDrinksConsumed(): Double = _uiState.value.standardDrinksConsumed
     fun getDrinkingDuration(): Double = _uiState.value.drinkingDuration
-   fun getConverter(): Converter = Converter()
+    fun getConverter(): Converter = Converter()
 
     sealed interface LogAction {
         data class UpdateExistingLog(val logDate: Int, val existingBac: Double, val existingDuration: Double) : LogAction
@@ -293,7 +291,7 @@ class HomeViewModel(
 
     fun getExistingHeaders(): List<com.wit.jasonfagerberg.nightsout.models.LogHeader> = _existingHeaders.toList()
 
- private var _existingHeaders: MutableList<com.wit.jasonfagerberg.nightsout.models.LogHeader> = ArrayList()
+    private var _existingHeaders: MutableList<com.wit.jasonfagerberg.nightsout.models.LogHeader> = ArrayList()
 
     private fun calcStandardDrinks(drinks: List<Drink>): Double {
         val converter = Converter()
@@ -308,14 +306,15 @@ class HomeViewModel(
         val bacDrinks = drinks.map {
             BacCalculator.Drink(converter.drinkVolumeToFluidOz(it.amount, it.measurement), it.abv)
         }
-        val weightInLbs = converter.weightToLbs(weight.value, weightMeasurement.value)
+        val weightInLbs = converter.weightToLbs(profileWeight, profileWeightMeasurement)
         return BacCalculator.calculate(
-            bacDrinks, weightInLbs, sex.value,
+            bacDrinks, weightInLbs, profileSex,
             timeSettings.startTimeMin, timeSettings.endTimeMin
         )
     }
 
     private fun determineBacState(bac: Double): BacState {
+        if (!bac.isFinite() || bac < 0.0) return BacState.Sober
         return when {
             bac >= 0.4 -> BacState.Dead
             bac >= 0.2 -> BacState.InDanger
