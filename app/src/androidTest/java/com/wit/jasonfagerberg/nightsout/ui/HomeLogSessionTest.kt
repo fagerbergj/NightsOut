@@ -126,30 +126,41 @@ class HomeLogSessionTest {
 
     /**
      * Taps Log Session, confirming the overwrite dialog if today already has
-     * a log, then waits for the saved Snackbar and the cleared session.
+     * a log, then waits until both the saved Snackbar has been seen and the
+     * session is cleared. The Snackbar and the cleared state are observed in
+     * a single poll loop: the Snackbar auto-dismisses after a few seconds,
+     * so waiting for the cleared state first and only then looking for the
+     * Snackbar can miss it entirely on a slow device.
      */
     private fun logTonight() {
         tapLogSession()
-        val deadline = System.currentTimeMillis() + 10_000
-        var confirmed = false
-        while (System.currentTimeMillis() < deadline && !confirmed) {
-            try {
-                composeRule.onNodeWithText("Update Log", useUnmergedTree = true)
-                    .assertIsDisplayed()
-                composeRule.onNodeWithText("Update").performClick()
-                confirmed = true
-            } catch (_: Throwable) {
+        var sawSnackbar = false
+        var confirmedDialog = false
+        composeRule.waitUntil(timeoutMillis = 30_000) {
+            if (!sawSnackbar) {
+                sawSnackbar = composeRule.onAllNodesWithText(
+                    "Session logged to Drink Log",
+                    useUnmergedTree = true
+                ).fetchSemanticsNodes().isNotEmpty()
+            }
+            if (!confirmedDialog && isUpdateDialogVisible()) {
                 try {
-                    composeRule.onNodeWithText("No Drinks Yet", useUnmergedTree = true)
-                        .assertIsDisplayed()
-                    break
+                    composeRule.onNodeWithText("Update").performClick()
+                    confirmedDialog = true
                 } catch (_: Throwable) {
-                    Thread.sleep(200)
+                    // Confirm button not ready yet; retry on the next poll.
                 }
             }
+            sawSnackbar && isNoDrinksYetVisible()
         }
-        waitForSnackbar("Session logged to Drink Log")
-        waitForNoDrinksYet()
+    }
+
+    private fun isUpdateDialogVisible(): Boolean = try {
+        composeRule.onNodeWithText("Update Log", useUnmergedTree = true)
+            .assertIsDisplayed()
+        true
+    } catch (_: Throwable) {
+        false
     }
 
     private fun tapLogSession() {
@@ -168,28 +179,13 @@ class HomeLogSessionTest {
     }
 
     private fun waitForUpdateDialog() {
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            try {
-                composeRule.onNodeWithText("Update Log", useUnmergedTree = true)
-                    .assertIsDisplayed()
-                true
-            } catch (_: Throwable) {
-                false
-            }
-        }
+        composeRule.waitUntil(timeoutMillis = 10_000) { isUpdateDialogVisible() }
     }
 
     private fun waitUntilGone(text: String) {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithText(text, useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
-        }
-    }
-
-    private fun waitForSnackbar(text: String) {
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithText(text, useUnmergedTree = true)
-                .fetchSemanticsNodes().isNotEmpty()
         }
     }
 
