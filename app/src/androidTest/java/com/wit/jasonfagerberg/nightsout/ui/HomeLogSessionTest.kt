@@ -96,24 +96,51 @@ class HomeLogSessionTest {
     }
 
     /**
-     * Deletes tonight's drinks one at a time through the UI until the empty
-     * state shows, so tests do not depend on what earlier test classes left
+     * Deletes tonight's drinks one at a time through the UI until Tonight is
+     * stably empty, so tests do not depend on what earlier test classes left
      * in the shared session. A no-op when Tonight is already empty.
+     *
+     * Home's first frame composes with the default empty state before
+     * `refreshCurrentSession()` loads the saved session, so a single empty
+     * sighting proves nothing: leftovers can reappear after it. Only settle
+     * once the empty state has been continuously visible for
+     * [SETTLE_MS] with no `Delete Drink` nodes appearing, deleting again
+     * whenever one does.
      */
     private fun ensureEmptyTonight() {
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            if (isNoDrinksYetVisible()) return@waitUntil true
-            try {
-                composeRule.onAllNodesWithContentDescription(
-                    "Delete Drink",
-                    useUnmergedTree = true
-                )[0].performClick()
-            } catch (_: Throwable) {
-                // No deletable drink visible yet; retry on the next poll.
+        var emptySince: Long? = null
+        composeRule.waitUntil(timeoutMillis = 30_000) {
+            if (deleteFirstDrinkIfPresent()) {
+                emptySince = null
+                return@waitUntil false
             }
-            false
+            if (isNoDrinksYetVisible()) {
+                if (emptySince == null) emptySince = System.currentTimeMillis()
+                System.currentTimeMillis() - emptySince!! >= SETTLE_MS
+            } else {
+                emptySince = null
+                false
+            }
         }
         waitForNoDrinksYet()
+    }
+
+    private fun deleteFirstDrinkIfPresent(): Boolean = try {
+        composeRule.onAllNodesWithContentDescription(
+            "Delete Drink",
+            useUnmergedTree = true
+        )[0].performClick()
+        true
+    } catch (_: Throwable) {
+        // No deletable drink visible; the caller decides what that means.
+        false
+    }
+
+    private companion object {
+        // How long the empty state must stay continuously visible (with no
+        // Delete Drink nodes appearing) before Tonight counts as settled.
+        // The initial session load is a local DB read, well under this.
+        const val SETTLE_MS = 2_000L
     }
 
     private fun isNoDrinksYetVisible(): Boolean = try {

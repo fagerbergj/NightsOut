@@ -105,7 +105,9 @@ fun HomeScreen(
     }
 
     val onLogSessionClicked: () -> Unit = {
-        if (!isLogging && drinks.isNotEmpty()) {
+        // performLog's own early return guards against re-entry while a
+        // write is in flight; the button is also disabled then.
+        if (drinks.isNotEmpty()) {
             val logDate = LogDateKeys.todayKey()
             when (val action = viewModel.checkOrCreateLog(logDate)) {
                 is HomeViewModel.LogAction.CreateNewLog -> performLog(logDate)
