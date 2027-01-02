@@ -10,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,6 +31,9 @@ fun LogNavScreen(
     onToggleTheme: ((Boolean) -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    // Re-read logs on every Log entry so a session logged on Home shows up
+    // immediately instead of the activity-scoped ViewModel's init-time load.
+    LaunchedEffect(Unit) { viewModel.refreshLogs() }
     val todayDate = remember { LogDateKeys.todayKey() }
     val selectedHeader = uiState.selectedHeader ?: LogHeader(uiState.selectedDate)
 

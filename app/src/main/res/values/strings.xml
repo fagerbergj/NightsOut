@@ -6,6 +6,8 @@
     <string name="start_drinking">Start Drinking</string>
     <string name="end_drinking">End Drinking</string>
     <string name="log_session">Log Session</string>
+    <string name="log_session_saved">Session logged to Drink Log</string>
+    <string name="log_session_failed">Couldn\'t log session</string>
     <string name="remove">Remove</string>
     <string name="sex">Sex</string>
     <string name="male">Male</string>
@@ -59,6 +61,7 @@
     <string name="clear_all_logs">Clear All Logs</string>
     <string name="clear_selected_day_logs">Clear Logs for Selected Day</string>
     <string name="update_log">Update Log</string>
+    <string name="update_log_body">Today already has a logged session. Replace it with tonight\'s drinks, peak BAC, and duration?</string>
     <string name="cancel">Cancel</string>
     <string name="update">Update</string>
     <string name="multiple_alcohol_sources">Multiple Alcohol Sources</string>

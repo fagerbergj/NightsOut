@@ -76,6 +76,11 @@ class LogViewModel(
         loadHeadersAndDrinks()
     }
 
+    /** Reloads headers and the selected day's drinks, e.g. when re-entering the Log tab after logging on Home. */
+    fun refreshLogs() {
+        loadHeadersAndDrinks()
+    }
+
     /** Retries loading the selected day's drinks after a scoped drink-load failure. */
     fun retryLoadDrinks() {
         _uiState.update { it.copy(drinksLoadError = false, isLoading = true) }
