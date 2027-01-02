@@ -82,10 +82,14 @@ fun HomeScreen(
     val logSessionFailedText = stringResource(R.string.log_session_failed)
 
     // Writes tonight's session for [logDate] and reports the result. The
-    // success path clears the session inside logSessionWithDate.
+    // success path clears the session inside logSessionWithDate. The guard
+    // is set synchronously, before launching, so a rapid second tap cannot
+    // start a second write for the same date (a duplicate insert would hit
+    // the log.date primary key and report failure for a saved session).
     fun performLog(logDate: Int) {
+        if (isLogging) return
+        isLogging = true
         scope.launch {
-            isLogging = true
             val success = try {
                 viewModel.logSessionWithDate(logDate)
             } finally {
