@@ -29,6 +29,17 @@ data class AddDrinkUiState(
     val submitting: Boolean = false
 )
 
+/** Blank form state after abandoning an edit: every entered field resets,
+ * including the unit, so the next add starts from a clean form. */
+internal fun AddDrinkUiState.clearingAbandonedEdit(): AddDrinkUiState = copy(
+    name = "",
+    abvText = "",
+    amountText = "",
+    measurement = "oz",
+    favorited = false,
+    inputErrors = emptyList()
+)
+
 data class AlcoholSource(val abv: Double, val amount: Double, val measurement: String) {
     override fun equals(other: Any?): Boolean {
         val o = other as AlcoholSource
@@ -94,13 +105,7 @@ class AddDrinkViewModel(
         val wasEditing = editState.isEditing
         editState.clear()
         if (wasEditing) {
-            _uiState.value = _uiState.value.copy(
-                name = "",
-                abvText = "",
-                amountText = "",
-                favorited = false,
-                inputErrors = emptyList()
-            )
+            _uiState.value = _uiState.value.clearingAbandonedEdit()
         }
     }
 
