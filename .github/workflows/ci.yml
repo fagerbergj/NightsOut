@@ -62,3 +62,32 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: ./gradlew connectedDebugAndroidTest
+
+      - name: Print failed instrumentation test output
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob("app/build/outputs/androidTest-results/connected/**/TEST-*.xml", recursive=True))
+          if not files:
+              print("No androidTest XML results found.")
+          for path in files:
+              root = ET.parse(path).getroot()
+              for tc in root.findall("testcase"):
+                  for tag in ("failure", "error"):
+                      el = tc.find(tag)
+                      if el is not None:
+                          print(f"=== FAILED: {tc.attrib.get('classname')}.{tc.attrib.get('name')} ===")
+                          print((el.text or el.attrib.get("message") or "").strip())
+          PY
+
+      - name: Upload instrumentation test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-test-reports
+          path: |
+            app/build/reports/androidTests/connected
+            app/build/outputs/androidTest-results/connected
+          if-no-files-found: ignore
+          retention-days: 7
