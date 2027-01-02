@@ -95,8 +95,11 @@ fun HomeScreen(
             } finally {
                 isLogging = false
             }
+            // Long, not the 4-second default: the confirmation should stay
+            // visible long enough to actually be seen (and observed).
             snackbarHostState.showSnackbar(
-                if (success) logSessionSavedText else logSessionFailedText
+                message = if (success) logSessionSavedText else logSessionFailedText,
+                duration = SnackbarDuration.Long
             )
         }
     }
@@ -111,7 +114,10 @@ fun HomeScreen(
                     showUpdateConfirm = true
                 }
                 null -> scope.launch {
-                    snackbarHostState.showSnackbar(logSessionFailedText)
+                    snackbarHostState.showSnackbar(
+                        message = logSessionFailedText,
+                        duration = SnackbarDuration.Long
+                    )
                 }
             }
         }
