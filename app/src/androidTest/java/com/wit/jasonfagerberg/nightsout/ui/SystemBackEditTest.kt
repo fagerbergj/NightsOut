@@ -1,6 +1,8 @@
 package com.wit.jasonfagerberg.nightsout.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEditable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -63,6 +66,8 @@ class SystemBackEditTest {
     private fun waitForDrink(name: String) {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             try {
+                composeRule.onNode(hasScrollToIndexAction())
+                    .performScrollToNode(hasText(name))
                 composeRule.onNodeWithText(name, useUnmergedTree = true)
                     .assertIsDisplayed()
                 true
@@ -79,6 +84,7 @@ class SystemBackEditTest {
         composeRule.onAllNodes(isEditable())[0].performTextReplacement(name)
         composeRule.onAllNodes(isEditable())[1].performTextReplacement(abv)
         composeRule.onAllNodes(isEditable())[2].performTextReplacement(amount)
+        Espresso.closeSoftKeyboard()
         composeRule.onNodeWithText("Add").performClick()
         waitForHome()
     }
