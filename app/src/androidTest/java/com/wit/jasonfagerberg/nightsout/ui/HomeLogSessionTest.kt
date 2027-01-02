@@ -26,9 +26,9 @@ import org.junit.runner.RunWith
  * today is already logged.
  *
  * The tests share the app's on-device database like the rest of the suite,
- * so every logging test ends by clearing tonight's session (success or
- * Update), which is what makes the empty-Tonight precondition of
- * [logSessionHiddenWhenNoDrinks] hold regardless of method order.
+ * and other classes (e.g. SystemBackEditTest) leave drinks in tonight's
+ * session, so every test first clears Tonight through the UI via
+ * [ensureEmptyTonight] instead of assuming an empty ambient session.
  */
 @RunWith(AndroidJUnit4::class)
 class HomeLogSessionTest {
@@ -39,13 +39,14 @@ class HomeLogSessionTest {
     @Test
     fun logSessionHiddenWhenNoDrinks() {
         waitForHome()
-        waitForNoDrinksYet()
+        ensureEmptyTonight()
         composeRule.onNodeWithText("Log Session", useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test
     fun logSessionSavesTonightAndShowsInLog() {
         waitForHome()
+        ensureEmptyTonight()
         addDrink(name = "Beer", abv = "5.0", amount = "12")
         waitForDrink("Beer")
 
@@ -66,6 +67,7 @@ class HomeLogSessionTest {
     @Test
     fun overwriteDialogCancelKeepsSessionAndUpdateReplaces() {
         waitForHome()
+        ensureEmptyTonight()
         addDrink(name = "Beer", abv = "5.0", amount = "12")
         logTonight()
 
@@ -91,6 +93,35 @@ class HomeLogSessionTest {
             composeRule.onAllNodesWithText("Beer", useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
         )
+    }
+
+    /**
+     * Deletes tonight's drinks one at a time through the UI until the empty
+     * state shows, so tests do not depend on what earlier test classes left
+     * in the shared session. A no-op when Tonight is already empty.
+     */
+    private fun ensureEmptyTonight() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            if (isNoDrinksYetVisible()) return@waitUntil true
+            try {
+                composeRule.onAllNodesWithContentDescription(
+                    "Delete Drink",
+                    useUnmergedTree = true
+                )[0].performClick()
+            } catch (_: Throwable) {
+                // No deletable drink visible yet; retry on the next poll.
+            }
+            false
+        }
+        waitForNoDrinksYet()
+    }
+
+    private fun isNoDrinksYetVisible(): Boolean = try {
+        composeRule.onNodeWithText("No Drinks Yet", useUnmergedTree = true)
+            .assertIsDisplayed()
+        true
+    } catch (_: Throwable) {
+        false
     }
 
     /**
