@@ -59,87 +59,95 @@ fun LogCalendarScreen(
     onRetryLoadDrinks: () -> Unit
 ) {
     val header = uiState.selectedHeader
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = 16.dp)
+    // Single outer LazyColumn so the drink list stays reachable on compact
+    // screens (where a fixed calendar + stats header would otherwise squeeze a
+    // nested list to zero height).
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)
     ) {
-        MonthlyCalendar(
-            viewYear = uiState.viewYear,
-            viewMonthZeroBased = uiState.viewMonthZeroBased,
-            selectedDate = uiState.selectedDate,
-            todayDate = todayDate,
-            loggedDates = uiState.loggedDates,
-            onDaySelected = onDaySelected,
-            onShiftMonth = onShiftMonth
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { onMoveDay(-1) }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = stringResource(R.string.log_previous_day)
-                )
-            }
-            Text(
-                text = LogDateKeys.selectedDayLabel(uiState.selectedDate),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f)
+        item(key = "calendar") {
+            MonthlyCalendar(
+                viewYear = uiState.viewYear,
+                viewMonthZeroBased = uiState.viewMonthZeroBased,
+                selectedDate = uiState.selectedDate,
+                todayDate = todayDate,
+                loggedDates = uiState.loggedDates,
+                onDaySelected = onDaySelected,
+                onShiftMonth = onShiftMonth
             )
-            IconButton(onClick = { onMoveDay(1) }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(R.string.log_next_day)
+        }
+
+        item(key = "day_nav") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = { onMoveDay(-1) }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = stringResource(R.string.log_previous_day)
+                    )
+                }
+                Text(
+                    text = LogDateKeys.selectedDayLabel(uiState.selectedDate),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { onMoveDay(1) }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = stringResource(R.string.log_next_day)
+                    )
+                }
+            }
+        }
+
+        item(key = "stats") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatTile(
+                    value = uiState.drinks.size.toString(),
+                    label = stringResource(R.string.log_stat_drinks),
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    value = String.format(Locale.US, "%.3f", header?.bac ?: 0.0),
+                    label = stringResource(R.string.log_stat_peak_bac),
+                    modifier = Modifier.weight(1f)
+                )
+                StatTile(
+                    value = header?.durationString ?: "0:00",
+                    label = stringResource(R.string.log_stat_duration),
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            StatTile(
-                value = uiState.drinks.size.toString(),
-                label = stringResource(R.string.log_stat_drinks),
-                modifier = Modifier.weight(1f)
-            )
-            StatTile(
-                value = String.format(Locale.US, "%.3f", header?.bac ?: 0.0),
-                label = stringResource(R.string.log_stat_peak_bac),
-                modifier = Modifier.weight(1f)
-            )
-            StatTile(
-                value = header?.durationString ?: "0:00",
-                label = stringResource(R.string.log_stat_duration),
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            when {
-                uiState.isLoading -> Box(
-                    modifier = Modifier.fillMaxSize(),
+        when {
+            uiState.isLoading -> item(key = "loading") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
                 }
+            }
 
-                uiState.drinksLoadError -> Column(
+            uiState.drinksLoadError -> item(key = "error") {
+                Column(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxWidth()
                         .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
@@ -154,11 +162,13 @@ fun LogCalendarScreen(
                         Text(text = stringResource(R.string.retry))
                     }
                 }
+            }
 
-                uiState.drinks.isEmpty() -> Box(
+            uiState.drinks.isEmpty() -> item(key = "empty") {
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(16.dp),
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 24.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -171,15 +181,15 @@ fun LogCalendarScreen(
                         textAlign = TextAlign.Center
                     )
                 }
+            }
 
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp)
-                ) {
-                    itemsIndexed(uiState.drinks, key = { _, drink -> drink.id }) { index, drink ->
-                        DrinkCard(drink)
-                        if (index != uiState.drinks.lastIndex) HorizontalDivider()
-                    }
+            else -> itemsIndexed(
+                items = uiState.drinks,
+                key = { index, drink -> "${drink.id}_$index" }
+            ) { index, drink ->
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    DrinkCard(drink)
+                    if (index != uiState.drinks.lastIndex) HorizontalDivider()
                 }
             }
         }

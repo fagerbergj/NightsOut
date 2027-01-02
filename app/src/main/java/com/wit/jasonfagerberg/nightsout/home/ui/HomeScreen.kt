@@ -29,6 +29,7 @@ import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.home.BacState
 import com.wit.jasonfagerberg.nightsout.home.HomeViewModel
 import com.wit.jasonfagerberg.nightsout.home.SessionTimeFormatting
+import com.wit.jasonfagerberg.nightsout.log.LogDateKeys
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.ui.theme.LocalNightsOutColors
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
@@ -37,6 +38,7 @@ import com.wit.jasonfagerberg.nightsout.ui.theme.semanticColor
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * LazyColumn key for tonight's drinks: the session position, not the drink id.
@@ -45,7 +47,7 @@ import java.util.Locale
  */
 internal fun homeDrinkListKey(index: Int): Int = index
 
-@Suppress("LongMethod", "LongParameterList")
+@Suppress("CyclomaticComplexMethod", "LongMethod", "LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -70,6 +72,58 @@ fun HomeScreen(
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
     var showBacInfo by remember { mutableStateOf(false) }
+    var showUpdateConfirm by remember { mutableStateOf(false) }
+    var pendingLogDate by remember { mutableStateOf<Int?>(null) }
+    var isLogging by remember { mutableStateOf(false) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val logSessionSavedText = stringResource(R.string.log_session_saved)
+    val logSessionFailedText = stringResource(R.string.log_session_failed)
+
+    // Writes tonight's session for [logDate] and reports the result. The
+    // success path clears the session inside logSessionWithDate. The guard
+    // is set synchronously, before launching, so a rapid second tap cannot
+    // start a second write for the same date (a duplicate insert would hit
+    // the log.date primary key and report failure for a saved session).
+    fun performLog(logDate: Int) {
+        if (isLogging) return
+        isLogging = true
+        scope.launch {
+            val success = try {
+                viewModel.logSessionWithDate(logDate)
+            } finally {
+                isLogging = false
+            }
+            // Long, not the 4-second default: the confirmation should stay
+            // visible long enough to actually be seen (and observed).
+            snackbarHostState.showSnackbar(
+                message = if (success) logSessionSavedText else logSessionFailedText,
+                duration = SnackbarDuration.Long
+            )
+        }
+    }
+
+    val onLogSessionClicked: () -> Unit = {
+        // performLog's own early return guards against re-entry while a
+        // write is in flight; the button is also disabled then.
+        if (drinks.isNotEmpty()) {
+            val logDate = LogDateKeys.todayKey()
+            when (val action = viewModel.checkOrCreateLog(logDate)) {
+                is HomeViewModel.LogAction.CreateNewLog -> performLog(logDate)
+                is HomeViewModel.LogAction.UpdateExistingLog -> {
+                    pendingLogDate = action.logDate
+                    showUpdateConfirm = true
+                }
+                null -> scope.launch {
+                    snackbarHostState.showSnackbar(
+                        message = logSessionFailedText,
+                        duration = SnackbarDuration.Long
+                    )
+                }
+            }
+        }
+    }
 
     if (showStartPicker) {
         TimePickerDialogWrapper(
@@ -109,6 +163,7 @@ fun HomeScreen(
         SimpleDateFormat("EEEE, MMMM d", Locale.US).format(Date())
     }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             NightsOutTopAppBar(
                 title = stringResource(R.string.tonight),
@@ -243,6 +298,20 @@ fun HomeScreen(
                     )
                 }
             }
+
+            // Hidden (not disabled) when Tonight is empty so the empty layout
+            // stays uncluttered; as a list item it scrolls clear of the FAB.
+            if (drinks.isNotEmpty()) {
+                item {
+                    Button(
+                        onClick = onLogSessionClicked,
+                        enabled = !isLogging,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.log_session))
+                    }
+                }
+            }
         }
     }
 
@@ -254,6 +323,38 @@ fun HomeScreen(
             onDismiss = { showBacInfo = false }
         )
     }
+
+    if (showUpdateConfirm) {
+        UpdateLogConfirmDialog(
+            onConfirm = {
+                showUpdateConfirm = false
+                pendingLogDate?.let { performLog(it) }
+            },
+            onDismiss = { showUpdateConfirm = false }
+        )
+    }
+}
+
+@Composable
+private fun UpdateLogConfirmDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.update_log)) },
+        text = { Text(stringResource(R.string.update_log_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.update))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
+    )
 }
 
 @Composable
