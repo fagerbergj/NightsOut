@@ -8,8 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wit.jasonfagerberg.nightsout.main.MainActivity
@@ -65,7 +64,6 @@ class SystemBackEditTest {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             try {
                 composeRule.onNodeWithText(name, useUnmergedTree = true)
-                    .performScrollTo()
                     .assertIsDisplayed()
                 true
             } catch (_: Throwable) {
@@ -75,12 +73,12 @@ class SystemBackEditTest {
     }
 
     private fun addDrink(name: String, abv: String, amount: String) {
-        composeRule.onNodeWithText("Add Drink").performClick()
+        composeRule.onNodeWithContentDescription("Add Drink").performClick()
         waitForAddDrink()
         // editable fields in form order: name, ABV, amount
-        composeRule.onAllNodes(isEditable())[0].performTextInput(name)
-        composeRule.onAllNodes(isEditable())[1].performTextInput(abv)
-        composeRule.onAllNodes(isEditable())[2].performTextInput(amount)
+        composeRule.onAllNodes(isEditable())[0].performTextReplacement(name)
+        composeRule.onAllNodes(isEditable())[1].performTextReplacement(abv)
+        composeRule.onAllNodes(isEditable())[2].performTextReplacement(amount)
         composeRule.onNodeWithText("Add").performClick()
         waitForHome()
     }
