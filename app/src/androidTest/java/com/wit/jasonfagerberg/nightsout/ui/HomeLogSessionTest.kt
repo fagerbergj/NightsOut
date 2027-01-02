@@ -219,8 +219,15 @@ class HomeLogSessionTest {
     private fun waitForNoDrinksYet() {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             try {
+                // On shorter screens, the BAC hero card and the empty-list
+                // placeholder cannot both fit in view at once after scrolling
+                // down to Log Session, so scroll to each before asserting.
+                composeRule.onNode(hasScrollToIndexAction())
+                    .performScrollToNode(hasText("No Drinks Yet"))
                 composeRule.onNodeWithText("No Drinks Yet", useUnmergedTree = true)
                     .assertIsDisplayed()
+                composeRule.onNode(hasScrollToIndexAction())
+                    .performScrollToNode(hasText("0.000%"))
                 composeRule.onNodeWithText("0.000%", useUnmergedTree = true)
                     .assertIsDisplayed()
                 true
@@ -241,6 +248,8 @@ class HomeLogSessionTest {
     private fun waitForLogDrink(name: String) {
         composeRule.waitUntil(timeoutMillis = 10_000) {
             try {
+                composeRule.onNode(hasScrollToIndexAction())
+                    .performScrollToNode(hasText(name))
                 composeRule.onNodeWithText(name, useUnmergedTree = true)
                     .assertIsDisplayed()
                 true
