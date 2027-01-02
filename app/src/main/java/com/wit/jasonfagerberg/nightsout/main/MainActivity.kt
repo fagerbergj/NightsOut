@@ -1,6 +1,7 @@
 package com.wit.jasonfagerberg.nightsout.main
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -86,7 +87,12 @@ class MainActivity : AppCompatActivity() {
                             viewModel = homeViewModel,
                             isDarkMode = isDarkMode,
                             onToggleTheme = onToggleTheme,
-                            onAddDrinkClicked = { navController.navigate("add_drink/false/false") },
+                            // canUnfavorite=true: adding from Home must append to tonight's session
+                            onAddDrinkClicked = { navController.navigate("add_drink/true/false") },
+                            onEditDrink = { index, drink ->
+                                addDrinkViewModel.beginEdit(drink, index)
+                                navController.navigate("add_drink/true/false")
+                            },
                             onNavigateToProfile = {
                                 navController.navigate("profile") { launchSingleTop = true }
                             },
@@ -109,15 +115,38 @@ class MainActivity : AppCompatActivity() {
                             navArgument("favorited") { type = NavType.BoolType; defaultValue = false }
                         )
                     ) { entry ->
-                        val canUnfavorite = runCatching { 
-                            entry.arguments?.getBoolean("canUnfavorite", true) ?: true 
+                        val canUnfavorite = runCatching {
+                            entry.arguments?.getBoolean("canUnfavorite", true) ?: true
                         }.getOrElse { true }
                         val fAvorited = runCatching {
                             entry.arguments?.getBoolean("favorited", false) ?: false
                         }.getOrElse { false }
 
-                        addDrinkViewModel.canUnfavorite = canUnfavorite
-                        if (fAvorited) addDrinkViewModel.setFavorited(true)
+                        // wire callbacks + initial data once per destination entry
+                        // (the ViewModel is activity-scoped, so callbacks must be
+                        // set here — AddDrinkActivity does the same for its path)
+                        LaunchedEffect(canUnfavorite, fAvorited) {
+                            addDrinkViewModel.canUnfavorite = canUnfavorite
+                            if (fAvorited) addDrinkViewModel.setFavorited(true)
+                            addDrinkViewModel.loadInitialData()
+                            addDrinkViewModel.onDrinkAdded = {
+                                homeViewModel.refreshCurrentSession()
+                                navController.popBackStack()
+                            }
+                            addDrinkViewModel.onNavigateBack = {
+                                homeViewModel.refreshCurrentSession()
+                                navController.popBackStack()
+                            }
+                            addDrinkViewModel.onErrorToast = { msg ->
+                                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        // Registered inside the destination so it sits above NavHost's
+                        // internal BackHandler (Scaffold subcomposes NavHost after the
+                        // outer BackHandler).
+                        androidx.activity.compose.BackHandler {
+                            addDrinkViewModel.navigateBack()
+                        }
                         AddDrinkScreen(
                             viewModel = addDrinkViewModel,
                             isDarkMode = isDarkMode,

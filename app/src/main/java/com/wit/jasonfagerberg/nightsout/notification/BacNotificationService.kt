@@ -128,8 +128,10 @@ class BacNotificationService : Service() {
     }
 
     private fun loadPreferences() {
-        startTime = runBlocking { settingsRepository.startTimeMin.first() ?: 0 }
-        endTime = runBlocking { settingsRepository.endTimeMin.first() ?: 0 }
+        // -1 is the unset sentinel; the notification has no "Set time" state,
+        // so fall back to midnight for display/BAC math
+        startTime = unsetTimeOrZero(runBlocking { settingsRepository.startTimeMin.first() })
+        endTime = unsetTimeOrZero(runBlocking { settingsRepository.endTimeMin.first() })
         use24HourTime = runBlocking { settingsRepository.use24HourTime.first() }
         sex = runBlocking { settingsRepository.profileSex.first() }
         weight = runBlocking { settingsRepository.profileWeight.first().toDouble() }
@@ -168,3 +170,7 @@ class BacNotificationService : Service() {
         runBlocking { settingsRepository.setIsBacNotificationStarted(started) }
     }
 }
+
+/** -1 is the UNSET sentinel for stored session times; the notification has
+ * no "Set time" state, so fall back to midnight for display/BAC math. */
+internal fun unsetTimeOrZero(timeMin: Int): Int = timeMin.coerceAtLeast(0)

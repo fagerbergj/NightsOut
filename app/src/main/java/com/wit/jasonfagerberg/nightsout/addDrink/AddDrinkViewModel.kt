@@ -25,7 +25,8 @@ data class AddDrinkUiState(
     val complexMode: Boolean = false,
     val favorited: Boolean = false,
     val inputErrors: List<String> = emptyList(),
-    val calculatedABV: Double = Double.NaN
+    val calculatedABV: Double = Double.NaN,
+    val submitting: Boolean = false
 )
 
 data class AlcoholSource(val abv: Double, val amount: Double, val measurement: String) {
@@ -60,12 +61,46 @@ class AddDrinkViewModel(
     var onNavigateBack: (() -> Unit)? = null
 
     fun navigateBack() {
+        // abandoning the form must not leave a stale edit target behind:
+        // the next submit would otherwise replace the edited drink instead
+        // of appending a new one
+        clearEditState()
         onNavigateBack?.invoke()
     }
 
     fun submitDrinkAsync() {
+        if (_uiState.value.submitting) return
         viewModelScope.launch {
-            submitDrink()
+            _uiState.value = _uiState.value.copy(submitting = true)
+            try {
+                submitDrink()
+            } finally {
+                _uiState.value = _uiState.value.copy(submitting = false)
+            }
+        }
+    }
+
+    // Edit flow: pre-fill the form from an existing tonight's drink. On submit,
+    // replaceCurrentSessionDrink swaps that session row instead of appending.
+    private val editState = EditStateHolder()
+
+    fun beginEdit(drink: Drink, position: Int) {
+        editState.begin(drink.id, position)
+        setFormFields(drink.name, drink.abv, drink.amount, drink.measurement.ifEmpty { "oz" })
+        setFavorited(drink.favorited)
+    }
+
+    fun clearEditState() {
+        val wasEditing = editState.isEditing
+        editState.clear()
+        if (wasEditing) {
+            _uiState.value = _uiState.value.copy(
+                name = "",
+                abvText = "",
+                amountText = "",
+                favorited = false,
+                inputErrors = emptyList()
+            )
         }
     }
 
@@ -89,6 +124,7 @@ class AddDrinkViewModel(
     }
 
     fun onDrinkSelected(drink: Drink) {
+        clearEditState()
         _uiState.value = _uiState.value.copy(
             name = drink.name,
             abvText = drink.abv.toString(),
@@ -258,25 +294,13 @@ class AddDrinkViewModel(
             UUID.randomUUID(), name, abv, amount, measurement,
             state.favorited, true, Constants.getLongTimeNow()
         )
+        drink.favorited = repository.isFavoritedInDB(drink.name) || drink.favorited
 
-        val id = repository.getDrinkIdFromFullDrinkInfo(drink)
-        drink.id = id
-        if (!repository.idInDb(id)) repository.insertDrinkIntoDrinksTable(drink)
-        repository.updateDrinkModifiedTime(drink.id, drink.modifiedTime)
-        repository.updateDrinkSuggestionStatus(drink.id, false)
-        val wasFavorited = repository.isFavoritedInDB(drink.name) || drink.favorited
-        drink.favorited = wasFavorited
-
-        if (canUnfavorite) {
-            repository.insertRowInCurrentSessionTable(drink.id, repository.currentSessionCount())
-            repository.setRecentByName(drink.name, false)
-            repository.setRecentById(drink.id, true)
-            if (drink.favorited) {
-                repository.updateDrinkFavoriteStatus(drink)
-            }
+        if (editState.isEditing) {
+            repository.replaceCurrentSessionDrink(drink, editState.position)
+            clearEditState()
         } else {
-            drink.recent = false
-            repository.updateDrinkFavoriteStatus(drink)
+            repository.addDrinkToCurrentSession(drink, addToSession = canUnfavorite)
         }
 
         // Reset form
@@ -286,5 +310,30 @@ class AddDrinkViewModel(
 
         onDrinkAdded?.invoke()
         return true
+    }
+}
+
+/**
+ * Tracks whether the Add Drink form is editing an existing tonight's drink
+ * (and at which session position), so submit replaces instead of appending.
+ * Every exit that does not submit — Back, quick-pick selection — clears it,
+ * otherwise the next add would silently replace the edited drink.
+ */
+internal class EditStateHolder {
+    var drinkId: UUID? = null
+        private set
+    var position: Int = -1
+        private set
+
+    val isEditing: Boolean get() = drinkId != null
+
+    fun begin(drinkId: UUID, position: Int) {
+        this.drinkId = drinkId
+        this.position = position
+    }
+
+    fun clear() {
+        drinkId = null
+        position = -1
     }
 }

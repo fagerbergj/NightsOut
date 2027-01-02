@@ -109,6 +109,80 @@ class NightsOutRepository(
         }
     }
 
+    /**
+     * Writes [drink] and, when [addToSession] is true, appends it to tonight's
+     * session in a single transaction, so a crash mid-submit cannot leave the
+     * drink row written but the session row missing (or vice versa).
+     * Reuses an existing drink row when name/abv/amount/measurement match;
+     * [drink] is mutated to carry the resolved id. Favorite sync only ever
+     * inserts when the drink is favorited, and removes a stored favorite
+     * when it is not.
+     */
+    suspend fun addDrinkToCurrentSession(drink: Drink, addToSession: Boolean) = dbMutex.withLock {
+        db.withTransaction {
+            val resolvedId = resolveDrinkIdUnlocked(drink)
+            drink.id = resolvedId
+            drinkDao.updateModifiedTime(resolvedId.toString(), drink.modifiedTime)
+            drinkDao.updateSuggestionStatus(resolvedId.toString(), 0)
+            if (addToSession) {
+                drinkDao.setRecentByName(drink.name, 0)
+                drinkDao.setRecentById(resolvedId.toString(), 1)
+                drinkDao.insertCurrentSession(resolvedId.toString(), drinkDao.currentSessionCount())
+                if (drink.favorited) insertFavoriteIfAbsentUnlocked(drink.name, resolvedId)
+            } else {
+                syncFavoriteUnlocked(drink)
+            }
+        }
+    }
+
+    /**
+     * Replaces the session row at [position] with [newDrink], in one
+     * transaction. Used when editing a tonight's drink instead of appending
+     * a duplicate. [newDrink] is mutated to carry the resolved id.
+     */
+    suspend fun replaceCurrentSessionDrink(newDrink: Drink, position: Int) = dbMutex.withLock {
+        db.withTransaction {
+            val resolvedId = resolveDrinkIdUnlocked(newDrink)
+            newDrink.id = resolvedId
+            drinkDao.updateModifiedTime(resolvedId.toString(), newDrink.modifiedTime)
+            drinkDao.updateSuggestionStatus(resolvedId.toString(), 0)
+            drinkDao.setRecentByName(newDrink.name, 0)
+            drinkDao.setRecentById(resolvedId.toString(), 1)
+            // Delete only the row at [position]: identical drinks share one
+            // resolved drink id, so deleting by drink_id would remove every
+            // serving of that drink. Re-insert the resolved drink at the
+            // same position; other rows keep theirs.
+            if (position in 0 until drinkDao.currentSessionCount()) {
+                drinkDao.deleteCurrentSessionAt(position)
+            }
+            val insertAt = position.coerceIn(0, drinkDao.currentSessionCount())
+            drinkDao.insertCurrentSession(resolvedId.toString(), insertAt)
+            if (newDrink.favorited) insertFavoriteIfAbsentUnlocked(newDrink.name, resolvedId)
+        }
+    }
+
+    // Must be called inside db.withTransaction (and under dbMutex): inserts the
+    // drink row only when no row with the same full info exists, returning the id.
+    private suspend fun resolveDrinkIdUnlocked(drink: Drink): UUID {
+        val existingId = drinkDao.findDrinkId(drink.name, drink.abv, drink.amount, drink.measurement)
+        if (existingId != null) return UUID.fromString(existingId)
+        drinkDao.insertDrink(drink.toEntity())
+        return drink.id
+    }
+
+    private suspend fun insertFavoriteIfAbsentUnlocked(name: String, id: UUID) {
+        if (drinkDao.countFavoritesByName(name) == 0) drinkDao.insertFavorite(name, id.toString())
+    }
+
+    private suspend fun syncFavoriteUnlocked(drink: Drink) {
+        val favoritedInDB = drinkDao.countFavoritesByName(drink.name) == 1
+        if (favoritedInDB && !drink.favorited) {
+            drinkDao.deleteFavoriteByName(drink.name)
+        } else if (!favoritedInDB && drink.favorited) {
+            drinkDao.insertFavorite(drink.name, drink.id.toString())
+        }
+    }
+
     suspend fun insertRowInCurrentSessionTable(id: UUID, pos: Int) = dbMutex.withLock {
         drinkDao.insertCurrentSession(id.toString(), pos)
     }

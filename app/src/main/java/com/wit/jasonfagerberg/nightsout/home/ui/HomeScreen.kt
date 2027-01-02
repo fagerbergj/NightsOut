@@ -1,13 +1,18 @@
 package com.wit.jasonfagerberg.nightsout.home.ui
 
-import android.app.TimePickerDialog
-import android.content.ContextWrapper
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,25 +20,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.wit.jasonfagerberg.nightsout.R
 import com.wit.jasonfagerberg.nightsout.home.BacState
-import com.wit.jasonfagerberg.nightsout.home.TimeSettings
 import com.wit.jasonfagerberg.nightsout.home.HomeViewModel
+import com.wit.jasonfagerberg.nightsout.home.SessionTimeFormatting
 import com.wit.jasonfagerberg.nightsout.models.Drink
 import com.wit.jasonfagerberg.nightsout.ui.theme.LocalNightsOutColors
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutCard
 import com.wit.jasonfagerberg.nightsout.ui.theme.NightsOutTopAppBar
 import com.wit.jasonfagerberg.nightsout.ui.theme.semanticColor
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+
+/**
+ * LazyColumn key for tonight's drinks: the session position, not the drink id.
+ * Identical drinks resolve to one drink id, so keying by id would collide
+ * whenever the same drink is added twice.
+ */
+internal fun homeDrinkListKey(index: Int): Int = index
 
 @Suppress("LongMethod", "LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,22 +53,23 @@ fun HomeScreen(
     isDarkMode: Boolean = false,
     onToggleTheme: ((Boolean) -> Unit)? = null,
     onAddDrinkClicked: () -> Unit,
+    onEditDrink: (Int, Drink) -> Unit = { _, _ -> },
     onNavigateToProfile: () -> Unit = {},
     onDrinksLoadFailed: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val drinks = uiState.drinks
-    val bacValue = uiState.bacValue
-    val bacState = uiState.bacState
     val timeSettings = uiState.timeSettings
-    val isProfileConfigured = uiState.isProfileConfigured
 
     LaunchedEffect(uiState.loadError) {
         if (uiState.loadError) onDrinksLoadFailed()
     }
+    // re-read tonight's session on every Home entry (tab switch, return from Add Drink)
+    LaunchedEffect(Unit) { viewModel.refreshCurrentSession() }
 
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
+    var showBacInfo by remember { mutableStateOf(false) }
 
     if (showStartPicker) {
         TimePickerDialogWrapper(
@@ -105,99 +116,243 @@ fun HomeScreen(
                 isDarkMode = isDarkMode,
                 onToggleTheme = onToggleTheme
             )
+        },
+        floatingActionButton = {
+            val addDrinkLabel = stringResource(R.string.add_drink)
+            ExtendedFloatingActionButton(
+                onClick = onAddDrinkClicked,
+                modifier = Modifier.semantics { contentDescription = addDrinkLabel },
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text(addDrinkLabel) }
+            )
         }
     ) { paddingValues ->
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues)
-            .padding(top = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Button(
-            onClick = onAddDrinkClicked,
+        LazyColumn(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(48.dp)
+                .fillMaxSize()
+                .padding(paddingValues),
+            // extra bottom padding keeps the last drink's Edit/Delete icons clear of the Add Drink FAB
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(stringResource(R.string.add_drink), fontSize = 18.sp)
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = stringResource(R.string.start_drinking),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                )
-                OutlinedTextField(
-                    value = formatTime(timeSettings.startTimeMin, timeSettings.use24HourTime),
-                    onValueChange = {},
-                    modifier = Modifier.fillMaxWidth(0.5f),
-                    enabled = false,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)
+            item {
+                BacHeroCard(
+                    bacState = uiState.bacState,
+                    bacValue = uiState.bacValue,
+                    estimatedSoberText = uiState.estimatedSoberText,
+                    onInfoClicked = { showBacInfo = true }
                 )
             }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+            if (!uiState.isProfileConfigured) {
+                item {
+                    NightsOutCard(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.profile_setup_prompt),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TextButton(onClick = onNavigateToProfile) {
+                                Text(stringResource(R.string.set_up))
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                NightsOutCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.session_time),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SessionTimeChip(
+                                label = stringResource(R.string.start_drinking),
+                                timeMin = timeSettings.startTimeMin,
+                                use24HourTime = timeSettings.use24HourTime,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showStartPicker = true }
+                            )
+                            SessionTimeChip(
+                                label = stringResource(R.string.end_drinking),
+                                timeMin = timeSettings.endTimeMin,
+                                use24HourTime = timeSettings.use24HourTime,
+                                modifier = Modifier.weight(1f),
+                                onClick = { showEndPicker = true }
+                            )
+                        }
+                        val sessionDurationText = uiState.sessionDurationText
+                        if (sessionDurationText != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = sessionDurationText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
                 Text(
-                    text = stringResource(R.string.end_drinking),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                )
-                OutlinedTextField(
-                    value = formatTime(timeSettings.endTimeMin, timeSettings.use24HourTime),
-                    onValueChange = {},
-                    modifier = Modifier.fillMaxWidth(0.5f),
-                    enabled = false,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)
+                    text = stringResource(R.string.tonight_drinks),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-        }
 
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-
-        if (drinks.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.no_drinks_yet),
-                    style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                itemsIndexed(drinks, key = { _, drink -> drink.id }) { index, drink ->
+            if (drinks.isEmpty()) {
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(R.string.no_drinks_yet),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        )
+                    }
+                }
+            } else {
+                itemsIndexed(drinks, key = { index, _ -> homeDrinkListKey(index) }) { index, drink ->
                     DrinkListItem(
                         drink = drink,
                         onDelete = { viewModel.deleteDrinkAt(index) },
-                        onFavoriteToggle = { viewModel.onFavoriteClicked(it) }
+                        onFavoriteToggle = { viewModel.onFavoriteClicked(it) },
+                        onEdit = { onEditDrink(index, drink) }
                     )
                 }
             }
         }
+    }
 
-        HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-
-        BacReadout(
-            bacState = bacState,
-            bacValue = bacValue,
+    if (showBacInfo) {
+        BacInfoDialog(
+            bacValue = uiState.bacValue,
             drinkingDuration = uiState.drinkingDuration,
             standardDrinksConsumed = uiState.standardDrinksConsumed,
-            isProfileConfigured = isProfileConfigured,
-            onNavigateToProfile = onNavigateToProfile
+            onDismiss = { showBacInfo = false }
         )
-
-        Spacer(modifier = Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun BacHeroCard(
+    bacState: BacState,
+    bacValue: Double,
+    estimatedSoberText: String?,
+    onInfoClicked: () -> Unit
+) {
+    // A non-finite or negative BAC (unconfigured profile) always reads 0.000%.
+    val safeBac = if (bacValue.isFinite() && bacValue >= 0.0) bacValue else 0.0
+    val bacColor = bacState.semanticColor(LocalNightsOutColors.current)
+    NightsOutCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "%.3f%%".format(Locale.US, safeBac),
+                    style = MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = bacColor,
+                    modifier = Modifier.weight(1f)
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = bacColor
+                ) {
+                    Text(
+                        text = bacState.statusText(),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                IconButton(onClick = onInfoClicked) {
+                    Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.bac_info))
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            LinearProgressIndicator(
+                progress = (safeBac / 0.08).coerceIn(0.0, 1.0).toFloat(),
+                modifier = Modifier.fillMaxWidth(),
+                color = bacColor
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.bac_progress_to_limit),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (estimatedSoberText != null) {
+                Text(
+                    text = stringResource(R.string.estimated_sober, estimatedSoberText),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+private fun BacState.statusText(): String = when (this) {
+    BacState.Dead -> "Dead"
+    BacState.InDanger -> "In Danger"
+    BacState.ShitFaced -> "Shit Faced"
+    BacState.Drunk -> "Drunk"
+    BacState.Tipsy -> "Tipsy"
+    BacState.Sober -> "Sober"
+}
+
+@Composable
+private fun SessionTimeChip(
+    label: String,
+    timeMin: Int,
+    use24HourTime: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Column(horizontalAlignment = Alignment.Start) {
+            Text(
+                text = label.uppercase(Locale.US),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false
+            )
+            Text(
+                text = if (timeMin == -1) stringResource(R.string.set_time)
+                else SessionTimeFormatting.formatClockTime(timeMin, use24HourTime),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
     }
 }
 
@@ -205,9 +360,10 @@ fun HomeScreen(
 fun DrinkListItem(
     drink: Drink,
     onDelete: () -> Unit,
-    onFavoriteToggle: (Drink) -> Unit
+    onFavoriteToggle: (Drink) -> Unit,
+    onEdit: () -> Unit = {}
 ) {
-    // swipe start-to-end is the only delete path; a tap is reserved for a future edit action
+    // swipe start-to-end is a delete path; explicit edit/delete buttons mirror it
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.StartToEnd) onDelete()
@@ -232,207 +388,102 @@ fun DrinkListItem(
         enableDismissFromStartToEnd = true,
         enableDismissFromEndToStart = false
     ) {
-        NightsOutCard(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val imageRes = when {
-                    drink.abv > 20 -> R.drawable.cocktail
-                    drink.abv > 9.5 -> R.drawable.wine
-                    else -> R.drawable.beer
-                }
-
-                Image(
-                    painter = painterResource(imageRes),
-                    contentDescription = null,
-                    modifier = Modifier.size(62.dp)
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = drink.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f)
-                        )
-                        val favIconRes = if (drink.favorited) {
-                            R.drawable.favorite_red_18dp
-                        } else {
-                            R.drawable.favorite_border_red_18dp
-                        }
-                        Image(
-                            painter = painterResource(favIconRes),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp).clickable { onFavoriteToggle(drink) }
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.SpaceEvenly) {
-                        Text(
-                            text = "ABV: ${"%.1f".format(drink.abv)}%",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            text = "${"%.1f".format(drink.amount)} ${drink.measurement}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.weight(1f),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            }
+        NightsOutCard(modifier = Modifier.fillMaxWidth()) {
+            DrinkCardContent(
+                drink = drink,
+                onDelete = onDelete,
+                onFavoriteToggle = onFavoriteToggle,
+                onEdit = onEdit
+            )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimePickerDialogWrapper(
-    context: android.content.Context,
-    initialHour: Int,
-    initialMinute: Int,
-    use24HourTime: Boolean,
-    onTimeSet: (Int, Int) -> Unit,
-    onDismiss: () -> Unit
+private fun DrinkCardContent(
+    drink: Drink,
+    onDelete: () -> Unit,
+    onFavoriteToggle: (Drink) -> Unit,
+    onEdit: () -> Unit
 ) {
-    val currentOnTimeSet by rememberUpdatedState(onTimeSet)
-    val currentOnDismiss by rememberUpdatedState(onDismiss)
-    DisposableEffect(context, initialHour, initialMinute, use24HourTime) {
-        val activity = findActivity(context)
-        if (activity == null) {
-            currentOnDismiss()
-            onDispose {}
-        } else {
-            val converter = com.wit.jasonfagerberg.nightsout.utils.Converter()
-            val themeRes = converter.appThemeToDialogTheme[
-                R.style.AppTheme
-            ]
-            val dialog = TimePickerDialog(
-                android.view.ContextThemeWrapper(context, themeRes),
-                TimePickerDialog.OnTimeSetListener { _, hour, minute ->
-                    currentOnTimeSet(hour, minute)
-                },
-                initialHour, initialMinute, use24HourTime
-            ).apply {
-                setButton(TimePickerDialog.BUTTON_NEUTRAL, "Now") { _, _ ->
-                    val now = Calendar.getInstance()
-                    currentOnTimeSet(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE))
-                    dismiss()
-                }
-                setOnDismissListener { currentOnDismiss() }
-                show()
-            }
-            onDispose {
-                dialog.setOnDismissListener(null)
-                dialog.dismiss()
-            }
-        }
-    }
-}
-
-@Composable
-private fun UnconfiguredProfilePrompt(onNavigateToProfile: () -> Unit) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = stringResource(R.string.set_weight_prompt),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val imageRes = when {
+            drink.abv > 20 -> R.drawable.cocktail
+            drink.abv > 9.5 -> R.drawable.wine
+            else -> R.drawable.beer
+        }
+        Image(
+            painter = painterResource(imageRes),
+            contentDescription = null,
+            modifier = Modifier.size(62.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        DrinkMeta(
+            drink = drink,
+            onFavoriteToggle = onFavoriteToggle,
             modifier = Modifier.weight(1f)
         )
-        TextButton(onClick = onNavigateToProfile) {
-            Text(stringResource(R.string.go_to_profile))
+        IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
+            Icon(
+                Icons.Filled.Edit,
+                contentDescription = stringResource(R.string.edit),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        IconButton(onClick = onDelete, modifier = Modifier.size(36.dp)) {
+            Icon(
+                Icons.Filled.Delete,
+                contentDescription = stringResource(R.string.delete_drink),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
-@Suppress("LongParameterList")
 @Composable
-fun BacReadout(
-    bacState: BacState,
-    bacValue: Double,
-    drinkingDuration: Double = 0.0,
-    standardDrinksConsumed: Double = 0.0,
-    isProfileConfigured: Boolean = true,
-    onNavigateToProfile: () -> Unit = {}
+private fun DrinkMeta(
+    drink: Drink,
+    onFavoriteToggle: (Drink) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    var showBacInfo by remember { mutableStateOf(false) }
-    // A non-finite or negative BAC (unconfigured profile) always reads 0.00%.
-    val safeBac = if (bacValue.isFinite() && bacValue >= 0.0) bacValue else 0.0
-    val formattedBac = String.format(Locale.US, "%.2f%%", safeBac)
-    val statusText = when (bacState) {
-        BacState.Dead -> "Dead"
-        BacState.InDanger -> "In Danger"
-        BacState.ShitFaced -> "Shit Faced"
-        BacState.Drunk -> "Drunk"
-        BacState.Tipsy -> "Tipsy"
-        BacState.Sober -> "Sober"
-    }
-    val bacColor = bacState.semanticColor(LocalNightsOutColors.current)
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        NightsOutCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+    Column(modifier = modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = drink.name,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                softWrap = false
+            )
+            IconButton(
+                onClick = { onFavoriteToggle(drink) },
+                modifier = Modifier.size(32.dp)
             ) {
-                Text(
-                    text = formattedBac,
-                    fontSize = 48.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = bacColor,
-                    modifier = Modifier.weight(1f)
+                Icon(
+                    imageVector = if (drink.favorited) Icons.Filled.Favorite
+                    else Icons.Filled.FavoriteBorder,
+                    contentDescription = stringResource(R.string.favorite_drink),
+                    tint = if (drink.favorited) MaterialTheme.colorScheme.error
+                    else MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
-                    text = statusText,
-                    fontSize = 18.sp,
-                    color = bacColor
-                )
-                IconButton(onClick = { showBacInfo = true }) {
-                    Icon(
-                        imageVector = Icons.Filled.Info,
-                        contentDescription = stringResource(R.string.bac_info)
-                    )
-                }
             }
         }
-        if (!isProfileConfigured) {
-            UnconfiguredProfilePrompt(onNavigateToProfile = onNavigateToProfile)
+        Row(horizontalArrangement = Arrangement.SpaceEvenly) {
+            Text(
+                text = "ABV: ${"%.1f".format(Locale.US, drink.abv)}%",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = "${"%.1f".format(Locale.US, drink.amount)} ${drink.measurement}",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center
+            )
         }
     }
-
-    if (showBacInfo) {
-        BacInfoDialog(
-            bacValue = safeBac,
-            drinkingDuration = drinkingDuration,
-            standardDrinksConsumed = standardDrinksConsumed,
-            onDismiss = { showBacInfo = false }
-        )
-    }
-}
-
-private fun findActivity(context: android.content.Context): android.app.Activity? {
-    var ctx = context
-    while (ctx is ContextWrapper) {
-        if (ctx is android.app.Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    return null
-}
-
-private fun convertToMinutes(timeMin: Int): Int = if (timeMin == -1) 0 else timeMin % 60
-private fun convertToHours(timeMin: Int): Int = if (timeMin == -1) 0 else timeMin / 60
-
-private fun formatTime(timeMin: Int, use24HourTime: Boolean): String {
-    if (timeMin == -1) return ""
-    val converter = com.wit.jasonfagerberg.nightsout.utils.Converter()
-    return converter.timeToString(timeMin, use24HourTime)
 }

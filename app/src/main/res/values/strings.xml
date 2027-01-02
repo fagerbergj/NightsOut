@@ -88,6 +88,13 @@
     <string name="time">Time</string>
     <string name="use_24_hour_time">Use 24 Hour Time</string>
     <string name="tonight">Tonight</string>
+    <string name="session_time">Session time</string>
+    <string name="tonight_drinks">Tonight\'s drinks</string>
+    <string name="set_time">Set time</string>
+    <string name="estimated_sober">Estimated sober: %1$s</string>
+    <string name="profile_setup_prompt">Profile weight not set — BAC is approximate.</string>
+    <string name="set_up">Set up</string>
+    <string name="bac_progress_to_limit">Progress to 0.08% legal limit</string>
     <string name="drink_log">Drink Log</string>
     <string name="toggle_theme">Toggle theme</string>
     <string name="back">Back</string>
