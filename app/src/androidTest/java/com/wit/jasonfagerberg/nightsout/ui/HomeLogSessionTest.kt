@@ -1,0 +1,238 @@
+package com.wit.jasonfagerberg.nightsout.ui
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEditable
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.espresso.Espresso
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.wit.jasonfagerberg.nightsout.main.MainActivity
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Regression guards for #138: Home exposes a Log Session action that saves
+ * tonight's drinks to today's Drink Log entry, with an overwrite dialog when
+ * today is already logged.
+ *
+ * The tests share the app's on-device database like the rest of the suite,
+ * so every logging test ends by clearing tonight's session (success or
+ * Update), which is what makes the empty-Tonight precondition of
+ * [logSessionHiddenWhenNoDrinks] hold regardless of method order.
+ */
+@RunWith(AndroidJUnit4::class)
+class HomeLogSessionTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun logSessionHiddenWhenNoDrinks() {
+        waitForHome()
+        waitForNoDrinksYet()
+        composeRule.onNodeWithText("Log Session", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun logSessionSavesTonightAndShowsInLog() {
+        waitForHome()
+        addDrink(name = "Beer", abv = "5.0", amount = "12")
+        waitForDrink("Beer")
+
+        logTonight()
+
+        switchToLog()
+        waitForLogDrink("Beer")
+        assertTrue(
+            "Log still shows the empty state",
+            composeRule.onAllNodesWithText(
+                "No drinks logged on",
+                substring = true,
+                useUnmergedTree = true
+            ).fetchSemanticsNodes().isEmpty()
+        )
+    }
+
+    @Test
+    fun overwriteDialogCancelKeepsSessionAndUpdateReplaces() {
+        waitForHome()
+        addDrink(name = "Beer", abv = "5.0", amount = "12")
+        logTonight()
+
+        addDrink(name = "Wine", abv = "12.0", amount = "5")
+        waitForDrink("Wine")
+
+        tapLogSession()
+        waitForUpdateDialog()
+        composeRule.onNodeWithText("Cancel").performClick()
+        waitUntilGone("Update Log")
+        // Cancel must leave tonight's session untouched.
+        waitForDrink("Wine")
+
+        tapLogSession()
+        waitForUpdateDialog()
+        composeRule.onNodeWithText("Update").performClick()
+        waitForNoDrinksYet()
+
+        switchToLog()
+        waitForLogDrink("Wine")
+        assertTrue(
+            "Update did not replace Beer",
+            composeRule.onAllNodesWithText("Beer", useUnmergedTree = true)
+                .fetchSemanticsNodes().isEmpty()
+        )
+    }
+
+    /**
+     * Taps Log Session, confirming the overwrite dialog if today already has
+     * a log, then waits for the saved Snackbar and the cleared session.
+     */
+    private fun logTonight() {
+        tapLogSession()
+        val deadline = System.currentTimeMillis() + 10_000
+        var confirmed = false
+        while (System.currentTimeMillis() < deadline && !confirmed) {
+            try {
+                composeRule.onNodeWithText("Update Log", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                composeRule.onNodeWithText("Update").performClick()
+                confirmed = true
+            } catch (_: Throwable) {
+                try {
+                    composeRule.onNodeWithText("No Drinks Yet", useUnmergedTree = true)
+                        .assertIsDisplayed()
+                    break
+                } catch (_: Throwable) {
+                    Thread.sleep(200)
+                }
+            }
+        }
+        waitForSnackbar("Session logged to Drink Log")
+        waitForNoDrinksYet()
+    }
+
+    private fun tapLogSession() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            try {
+                composeRule.onNode(hasScrollToIndexAction())
+                    .performScrollToNode(hasText("Log Session"))
+                composeRule.onNodeWithText("Log Session", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+        composeRule.onNodeWithText("Log Session").performClick()
+    }
+
+    private fun waitForUpdateDialog() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            try {
+                composeRule.onNodeWithText("Update Log", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+    }
+
+    private fun waitUntilGone(text: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    private fun waitForSnackbar(text: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText(text, useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForNoDrinksYet() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            try {
+                composeRule.onNodeWithText("No Drinks Yet", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                composeRule.onNodeWithText("0.000%", useUnmergedTree = true)
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+    }
+
+    private fun switchToLog() {
+        composeRule.onNodeWithText("Log").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Drink Log", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForLogDrink(name: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            try {
+                composeRule.onNodeWithText(name, useUnmergedTree = true)
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+    }
+
+    private fun waitForHome() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText("Tonight", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForAddDrink() {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithContentDescription("Back", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForDrink(name: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            try {
+                composeRule.onNode(hasScrollToIndexAction())
+                    .performScrollToNode(hasText(name))
+                composeRule.onNodeWithText(name, useUnmergedTree = true)
+                    .assertIsDisplayed()
+                true
+            } catch (_: Throwable) {
+                false
+            }
+        }
+    }
+
+    private fun addDrink(name: String, abv: String, amount: String) {
+        composeRule.onNodeWithContentDescription("Add Drink").performClick()
+        waitForAddDrink()
+        // editable fields in form order: name, ABV, amount
+        composeRule.onAllNodes(isEditable())[0].performTextReplacement(name)
+        composeRule.onAllNodes(isEditable())[1].performTextReplacement(abv)
+        composeRule.onAllNodes(isEditable())[2].performTextReplacement(amount)
+        Espresso.closeSoftKeyboard()
+        composeRule.onNodeWithText("Add").performClick()
+        waitForHome()
+    }
+}
