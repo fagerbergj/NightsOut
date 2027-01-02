@@ -141,6 +141,12 @@ class MainActivity : AppCompatActivity() {
                                 Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
                             }
                         }
+                        // Registered inside the destination so it sits above NavHost's
+                        // internal BackHandler (Scaffold subcomposes NavHost after the
+                        // outer BackHandler).
+                        androidx.activity.compose.BackHandler {
+                            addDrinkViewModel.navigateBack()
+                        }
                         AddDrinkScreen(
                             viewModel = addDrinkViewModel,
                             isDarkMode = isDarkMode,
@@ -162,10 +168,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         androidx.activity.compose.BackHandler {
-            if (currentRoute?.startsWith("add_drink") == true) {
-                // route system/gesture Back through navigateBack so abandoned edits clear EditStateHolder
-                addDrinkViewModel.navigateBack()
-            } else if (!navController.popBackStack()) {
+            if (!navController.popBackStack()) {
                 onBackPressedDispatcher.onBackPressed()
             }
         }

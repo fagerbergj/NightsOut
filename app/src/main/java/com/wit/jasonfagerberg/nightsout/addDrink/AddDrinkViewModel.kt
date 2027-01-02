@@ -90,7 +90,19 @@ class AddDrinkViewModel(
         setFavorited(drink.favorited)
     }
 
-    private fun clearEditState() = editState.clear()
+    fun clearEditState() {
+        val wasEditing = editState.isEditing
+        editState.clear()
+        if (wasEditing) {
+            _uiState.value = _uiState.value.copy(
+                name = "",
+                abvText = "",
+                amountText = "",
+                favorited = false,
+                inputErrors = emptyList()
+            )
+        }
+    }
 
     fun loadInitialData() {
         viewModelScope.launch {
